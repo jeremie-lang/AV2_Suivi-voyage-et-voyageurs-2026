@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AV2 — Suivi Voyages &amp; Jalons</title>
+  <style>
+    /* =========================================================
+       AV2 — PALETTE BLEUE CONTRASTÉE & DESIGN AUTONOME (0 CDN)
+       ========================================================= */
+    :root {
+      --navy-950: #0b192c;
+      --navy-900: #0f294a;
+      --navy-800: #163a66;
+      --cobalt-600: #1d4ed8;
+      --cobalt-700: #1e40af;
+      --steel-600: #0284c7;
+      --slate-600: #475569;
+      --ice-50: #f0f6fc;
+      --ice-100: #e2edf8;
+      --border: #c6d7eb;
+      --border-strong: #9cb8d9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --surface: #ffffff;
+      --today: #ef4444;
+
+      /* Catégories */
+      --sud-bar: #d97706;
+      --sud-bg: #fef3c7;
+      --sud-text: #92400e;
+
+      --cruise-bar: #1e3a8a;
+      --cruise-bg: #dbeafe;
+      --cruise-text: #1e3a8a;
+
+      --flight-bar: #0284c7;
+      --flight-bg: #e0f2fe;
+      --flight-text: #075985;
+
+      --other-bar: #475569;
+      --other-bg: #f1f5f9;
+      --other-text: #334155;
+
+      /* Jalons (tous circulaires) */
+      --ms-payment: #dc2626;
+      --ms-docs: #d97706;
+      --ms-pre: #0284c7;
+      --ms-post: #059669;
+      --ms-done: #94a3b8;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 41, 74, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 25, 44, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--ice-50);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* En-tête */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: #ffffff;
+      border-bottom: 1px solid #091526;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--cobalt-600);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 16px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #bfdbfe;
+      margin: 2px 0 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e0f2fe;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--cobalt-600);
+      color: #ffffff;
+      border-color: #1e40af;
+    }
+    .btn-primary:hover {
+      background: var(--cobalt-700);
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: var(--navy-900);
+      border-color: var(--border-strong);
+    }
+    .btn-light:hover {
+      background: var(--ice-100);
+    }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost-dark:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+      min-width: 32px;
+      justify-content: center;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Conteneur principal */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Bandeau résumé jalons à venir */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .kpi-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Barre d'outils (recherche + zoom) */
+    .toolbar {
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input, .select {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--cobalt-600);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .search-input {
+      width: 240px;
+      max-width: 100%;
+    }
+
+    .zoom-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-50);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    .zoom-slider {
+      width: 120px;
+      accent-color: var(--cobalt-600);
+      cursor: pointer;
+    }
+
+    /* Légende */
+    .legend {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fbff;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .legend-circle {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+    }
+
+    /* Gantt */
+    .gantt-shell {
+      overflow: hidden;
+    }
+
+    .gantt-wrapper {
+      display: flex;
+      width: 100%;
+      position: relative;
+      border-top: 1px solid var(--border);
+    }
+
+    .gantt-sidebar {
+      width: 280px;
+      min-width: 220px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border-strong);
+      background: #ffffff;
+      z-index: 5;
+    }
+
+    .gantt-sidebar-head {
+      height: 56px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy-900);
+      background: var(--ice-100);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .gantt-row-label {
+      height: 60px;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--ice-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+    }
+
+    .gantt-row-label:hover {
+      background: #f8fbff;
+    }
+
+    .client-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .client-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-900);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .client-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .file-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--navy-800);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+
+    .cat-sud { background: var(--sud-bg); color: var(--sud-text); }
+    .cat-croisiere { background: var(--cruise-bg); color: var(--cruise-text); }
+    .cat-vols { background: var(--flight-bg); color: var(--flight-text); }
+    .cat-autre { background: var(--other-bg); color: var(--other-text); }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover {
+      background: var(--ice-100);
+      color: var(--navy-900);
+      border-color: var(--border);
+    }
+    .icon-btn.del:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    /* Zone scrollable du Gantt */
+    .gantt-scroll {
+      flex: 1;
+      overflow-x: auto;
+      overflow-y: hidden;
+      position: relative;
+      background: #ffffff;
+    }
+
+    .gantt-canvas {
+      position: relative;
+    }
+
+    .gantt-timeline-head {
+      height: 56px;
+      position: relative;
+      background: var(--ice-100);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .month-band {
+      position: absolute;
+      top: 0;
+      height: 28px;
+      border-right: 1px solid var(--border-strong);
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy-900);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .day-tick {
+      position: absolute;
+      top: 28px;
+      height: 28px;
+      border-right: 1px solid rgba(198, 215, 235, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .gantt-body {
+      position: relative;
+    }
+
+    .gantt-grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid rgba(226, 237, 248, 0.9);
+      pointer-events: none;
+    }
+
+    .gantt-month-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid rgba(156, 184, 217, 0.65);
+      pointer-events: none;
+    }
+
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--today);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .today-tag {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+      background: var(--today);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .gantt-row-track {
+      height: 60px;
+      position: relative;
+      border-bottom: 1px solid var(--ice-100);
+    }
+
+    .gantt-row-track:hover {
+      background: rgba(240, 246, 252, 0.6);
+    }
+
+    .trip-bar {
+      position: absolute;
+      top: 19px;
+      height: 22px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding: 0 9px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    /* Jalons uniformes (tous circulaires) */
+    .milestone-dot {
+      position: absolute;
+      top: 30px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      z-index: 6;
+      padding: 0;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .milestone-dot:hover {
+      transform: translate(-50%, -50%) scale(1.25);
+      z-index: 10;
+    }
+
+    .milestone-dot.done {
+      background-color: var(--ms-done) !important;
+      opacity: 0.72;
+    }
+
+    .milestone-dot.done::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Infobulle flottante */
+    .tooltip {
+      position: fixed;
+      z-index: 100;
+      background: var(--navy-950);
+      color: #ffffff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+      max-width: 260px;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Modale */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 25, 44, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 540px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      background: var(--ice-100);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cobalt-600);
+    }
+
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #f8fbff;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .form-error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy-950);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 120;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @media (max-width: 720px) {
+      .gantt-sidebar {
+        width: 185px;
+        min-width: 170px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EN-TÊTE -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AV2</div>
+        <div>
+          <h1 class="brand-title">Suivi Voyages &amp; Jalons</h1>
+          <p class="brand-sub">Frise chronologique continue · Sauvegarde locale automatique</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="save-pill" id="save-status" title="État de la sauvegarde locale">
+          <span class="save-dot"></span>
+          <span id="save-status-text">Sauvegardé localement</span>
+        </span>
+        <button type="button" class="btn btn-ghost-dark" id="btn-export">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Exporter JSON
+        </button>
+        <button type="button" class="btn btn-ghost-dark" id="btn-import">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importer JSON
+        </button>
+        <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" />
+        <button type="button" class="btn btn-primary" id="btn-add-trip">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nouveau dossier
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- RÉSUMÉ DES JALONS À VENIR -->
+    <section class="summary-strip" id="summary-strip"></section>
+
+    <!-- OUTILS & GANTT -->
+    <section class="card gantt-shell">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="search" id="search-input" class="input search-input" placeholder="Rechercher client ou nº dossier..." />
+          <select id="category-filter" class="select" aria-label="Filtrer par catégorie">
+            <option value="all">Toutes les catégories</option>
+            <option value="Forfait Sud">Forfait Sud</option>
+            <option value="Croisière">Croisière</option>
+            <option value="Vols secs">Vols secs</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="zoom-box" title="Zoom continu (ou Ctrl + molette sur le Gantt)">
+            <button type="button" class="btn btn-light btn-icon" id="btn-zoom-out" aria-label="Dézoomer">−</button>
+            <input type="range" min="4" max="42" step="1" value="14" id="zoom-slider" class="zoom-slider" aria-label="Niveau de zoom" />
+            <button type="button" class="btn btn-light btn-icon" id="btn-zoom-in" aria-label="Zoomer">+</button>
+            <span id="zoom-label">14 px/j</span>
+          </div>
+          <button type="button" class="btn btn-light" id="btn-today">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Aujourd'hui
+          </button>
+          <button type="button" class="btn btn-danger-outline" id="btn-clear-all" title="Effacer tous les dossiers">
+            Tout effacer
+          </button>
+        </div>
+      </div>
+
+      <div class="gantt-wrapper" id="gantt-wrapper">
+        <div class="gantt-sidebar">
+          <div class="gantt-sidebar-head">
+            <span>Dossiers (tri par départ)</span>
+            <span id="trip-count">0</span>
+          </div>
+          <div id="gantt-sidebar-rows"></div>
+        </div>
+
+        <div class="gantt-scroll" id="gantt-scroll">
+          <div class="gantt-canvas" id="gantt-canvas">
+            <div class="gantt-timeline-head" id="gantt-timeline-head"></div>
+            <div class="gantt-body" id="gantt-body"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--sud-bar);"></span>Forfait Sud</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--cruise-bar);"></span>Croisière</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--flight-bar);"></span>Vols secs</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--other-bar);"></span>Autre</span>
+        </div>
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-payment);"></span>Paiement final</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-docs);"></span>Documents (Forfait Sud)</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-pre);"></span>Appel pré-départ</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-post);"></span>Suivi post-retour</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-done);"></span>Fait (cliquer pour basculer)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INFOBULLE -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODALE AJOUT / MODIFICATION -->
+  <div class="modal-backdrop" id="trip-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title">Nouveau dossier</h2>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Fermer">✕</button>
+      </div>
+      <form id="trip-form">
+        <div class="modal-body">
+          <div class="form-error" id="form-error"></div>
+          <input type="hidden" id="trip-id" />
+
+          <div class="form-grid">
+            <div class="field full">
+              <label for="client-name">Nom du client</label>
+              <input type="text" id="client-name" class="input" placeholder="Ex. Tremblay, Sophie" required />
+            </div>
+
+            <div class="field">
+              <label for="file-number">Nº de dossier (9 chiffres)</label>
+              <input type="text" id="file-number" class="input" inputmode="numeric" maxlength="9" placeholder="202600123" required />
+            </div>
+
+            <div class="field">
+              <label for="trip-category">Catégorie</label>
+              <select id="trip-category" class="select">
+                <option value="Forfait Sud">Forfait Sud</option>
+                <option value="Croisière">Croisière</option>
+                <option value="Vols secs">Vols secs</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="date-depart">Date de départ</label>
+              <input type="date" id="date-depart" class="input" required />
+            </div>
+
+            <div class="field">
+              <label for="date-retour">Date de retour</label>
+              <input type="date" id="date-retour" class="input" required />
+            </div>
+
+            <div class="field">
+              <label for="payment-days">Paiement final (jours avant départ)</label>
+              <select id="payment-days" class="select">
+                <option value="120">120 jours</option>
+                <option value="90">90 jours</option>
+                <option value="60">60 jours</option>
+                <option value="45" selected>45 jours</option>
+                <option value="30">30 jours</option>
+              </select>
+            </div>
+
+            <div class="field" id="docs-field">
+              <label for="docs-days">Envoi documents (Forfait Sud)</label>
+              <select id="docs-days" class="select">
+                <option value="44">44 jours</option>
+                <option value="28" selected>28 jours</option>
+                <option value="21">21 jours</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label class="check-row">
+                <input type="checkbox" id="opt-pre-call" checked />
+                <span>Appel pré-départ (J-2 / J-3)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-post-call" checked />
+                <span>Suivi post-retour (J+7)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-weekend-shift" checked />
+                <span>Décaler automatiquement les jalons de fin de semaine au vendredi précédent</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-light" id="btn-cancel-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIRMATION (sans confirm() natif) -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirm-title">Confirmation</h2>
+        <button type="button" class="icon-btn" id="btn-close-confirm" aria-label="Fermer">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0; font-size:14px; color:var(--text-main);"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-light" id="btn-confirm-cancel">Annuler</button>
+        <button type="button" class="btn btn-danger-outline" id="btn-confirm-ok">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         CONSTANTES & PERSISTANCE (localStorage + miroir IndexedDB)
+         ========================================================= */
+      const STORAGE_KEY = 'av2_state_v1';
+      const IDB_NAME = 'av2_backup_db';
+      const IDB_STORE = 'state_store';
+      const IDB_KEY = 'current';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      const CATEGORY_META = {
+        'Forfait Sud': { bar: '#d97706', badgeClass: 'cat-sud' },
+        'Croisière':   { bar: '#1e3a8a', badgeClass: 'cat-croisiere' },
+        'Vols secs':   { bar: '#0284c7', badgeClass: 'cat-vols' },
+        'Autre':       { bar: '#475569', badgeClass: 'cat-autre' }
+      };
+
+      const MILESTONE_META = {
+        payment: { label: 'Paiement final', color: '#dc2626' },
+        docs:    { label: 'Envoi des documents', color: '#d97706' },
+        pre:     { label: 'Appel pré-départ', color: '#0284c7' },
+        post:    { label: 'Suivi post-retour', color: '#059669' }
+      };
+
+      const MONTHS_FR = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juill.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+
+      let state = {
+        trips: [],
+        doneMap: {}, // { "tripId_type": true }
+        zoom: 14,
+        search: '',
+        categoryFilter: 'all',
+        updatedAt: null
+      };
+
+      let confirmCallback = null;
+
+      /* =========================================================
+         UTILITAIRES DATES
+         ========================================================= */
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseISO(iso) {
+        if (!iso || typeof iso !== 'string') return new Date();
+        const parts = iso.split('-').map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0, 0);
+      }
+
+      function addDays(date, days) {
+        const d = new Date(date.getTime());
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function diffDays(a, b) {
+        const aMid = new Date(a.getFullYear(), a.getMonth(), a.getDate(), 12).getTime();
+        const bMid = new Date(b.getFullYear(), b.getMonth(), b.getDate(), 12).getTime();
+        return Math.round((aMid - bMid) / DAY_MS);
+      }
+
+      function formatShortFR(date) {
+        return `${date.getDate()} ${MONTHS_FR[date.getMonth()]} ${date.getFullYear()}`;
+      }
+
+      function applyWeekendShift(date, enabled) {
+        if (!enabled) return date;
+        const d = new Date(date.getTime());
+        const day = d.getDay(); // 0 = dim, 6 = sam
+        if (day === 6) d.setDate(d.getDate() - 1);
+        else if (day === 0) d.setDate(d.getDate() - 2);
+        return d;
+      }
+
+      function getToday() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+      }
+
+      /* =========================================================
+         DONNÉES DE DÉMONSTRATION (1RE VISITE UNIQUEMENT)
+         ========================================================= */
+      function buildDemoTrips() {
+        const today = getToday();
+        const d = (offset) => toISODate(addDays(today, offset));
+        return [
+          {
+            id: 'demo-1',
+            clientName: 'Tremblay, Sophie',
+            fileNumber: '202604101',
+            category: 'Forfait Sud',
+            dateDepart: d(24),
+            dateRetour: d(31),
+            paymentDays: 45,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          },
+          {
+            id: 'demo-2',
+            clientName: 'Bouchard, Marc-Antoine',
+            fileNumber: '202604218',
+            category: 'Croisière',
+            dateDepart: d(48),
+            dateRetour: d(58),
+            paymentDays: 90,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          },
+          {
+            id: 'demo-3',
+            clientName: 'Gagnon, Mélanie',
+            fileNumber: '202604305',
+            category: 'Vols secs',
+            dateDepart: d(16),
+            dateRetour: d(26),
+            paymentDays: 30,
+            docsDays: 21,
+            preCall: true,
+            postCall: false,
+            weekendShift: true
+          },
+          {
+            id: 'demo-4',
+            clientName: 'Lavoie, Jean-François',
+            fileNumber: '202604492',
+            category: 'Forfait Sud',
+            dateDepart: d(68),
+            dateRetour: d(75),
+            paymentDays: 45,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          },
+          {
+            id: 'demo-5',
+            clientName: 'Roy, Caroline',
+            fileNumber: '202604510',
+            category: 'Autre',
+            dateDepart: d(95),
+            dateRetour: d(104),
+            paymentDays: 60,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          }
+        ];
+      }
+
+      /* =========================================================
+         INDEXEDDB HELPER (MIROIR DE SAUVEGARDE)
+         ========================================================= */
+      function openIDB() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(null); return; }
+          try {
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function saveToIDB(payload) {
+        const db = await openIDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+        } catch {
+          // Ignore silently
+        }
+      }
+
+      async function loadFromIDB() {
+        const db = await openIDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      function updateSaveBadge(text) {
+        const el = document.getElementById('save-status-text');
+        if (el) el.textContent = text;
+      }
+
+      function persistState() {
+        state.updatedAt = new Date().toISOString();
+        const serialized = JSON.stringify(state);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+          updateSaveBadge('Sauvegardé · ' + new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }));
+        } catch {
+          updateSaveBadge('Stockage limité');
+        }
+        saveToIDB(serialized);
+      }
+
+      async function hydrateState() {
+        let raw = null;
+        try {
+          raw = window.localStorage.getItem(STORAGE_KEY);
+        } catch {
+          raw = null;
+        }
+        if (!raw) {
+          raw = await loadFromIDB();
+        }
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.trips)) {
+              state = {
+                trips: parsed.trips,
+                doneMap: parsed.doneMap && typeof parsed.doneMap === 'object' ? parsed.doneMap : {},
+                zoom: typeof parsed.zoom === 'number' ? Math.min(42, Math.max(4, parsed.zoom)) : 14,
+                search: parsed.search || '',
+                categoryFilter: parsed.categoryFilter || 'all',
+                updatedAt: parsed.updatedAt || null
+              };
+              updateSaveBadge('Données chargées');
+              return;
+            }
+          } catch {
+            // Fallback demo
+          }
+        }
+        // Première visite : charger des dossiers de démo
+        state.trips = buildDemoTrips();
+        state.doneMap = { 'demo-1_payment': true };
+        persistState();
+      }
+
+      /* =========================================================
+         CALCUL DES JALONS
+         ========================================================= */
+      function computeMilestones(trip) {
+        const dep = parseISO(trip.dateDepart);
+        const ret = parseISO(trip.dateRetour);
+        const list = [];
+
+        const pushMs = (type, rawDate) => {
+          const finalDate = applyWeekendShift(rawDate, trip.weekendShift !== false);
+          const key = `${trip.id}_${type}`;
+          list.push({
+            key,
+            type,
+            label: MILESTONE_META[type].label,
+            color: MILESTONE_META[type].color,
+            date: finalDate,
+            iso: toISODate(finalDate),
+            done: Boolean(state.doneMap[key])
+          });
+        };
+
+        // Paiement final
+        pushMs('payment', addDays(dep, -(Number(trip.paymentDays) || 45)));
+
+        // Documents (Forfait Sud uniquement)
+        if (trip.category === 'Forfait Sud') {
+          pushMs('docs', addDays(dep, -(Number(trip.docsDays) || 28)));
+        }
+
+        // Appel pré-départ (J-3 ou J-2)
+        if (trip.preCall) {
+          pushMs('pre', addDays(dep, -2));
+        }
+
+        // Suivi post-retour (J+7)
+        if (trip.postCall) {
+          pushMs('post', addDays(ret, 7));
+        }
+
+        return list;
+      }
+
+      function getFilteredSortedTrips() {
+        const q = (state.search || '').trim().toLowerCase();
+        const cat = state.categoryFilter || 'all';
+
+        return state.trips
+          .filter((t) => {
+            if (cat !== 'all' && t.category !== cat) return false;
+            if (!q) return true;
+            return (t.clientName || '').toLowerCase().includes(q) || (t.fileNumber || '').toLowerCase().includes(q);
+          })
+          .sort((a, b) => a.dateDepart.localeCompare(b.dateDepart));
+      }
+
+      /* =========================================================
+         TOAST & INFOBULLE
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+      }
+
+      const tooltipEl = document.getElementById('tooltip');
+      function showTooltip(e, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.style.display = 'block';
+        positionTooltip(e);
+      }
+      function positionTooltip(e) {
+        const pad = 12;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        const rect = tooltipEl.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+      }
+      function hideTooltip() {
+        tooltipEl.style.display = 'none';
+      }
+
+      /* =========================================================
+         RENDU DU RÉSUMÉ & DU GANTT
+         ========================================================= */
+      function renderSummary() {
+        const strip = document.getElementById('summary-strip');
+        const today = getToday();
+        let overdue = 0;
+        let next14 = 0;
+        let totalPending = 0;
+
+        state.trips.forEach((t) => {
+          computeMilestones(t).forEach((m) => {
+            if (m.done) return;
+            totalPending++;
+            const delta = diffDays(m.date, today);
+            if (delta < 0) overdue++;
+            else if (delta <= 14) next14++;
+          });
+        });
+
+        strip.innerHTML = `
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">Dossiers actifs</div>
+              <div class="kpi-value">${state.trips.length}</div>
+              <div class="kpi-sub">Classés par date de départ</div>
+            </div>
+            <span class="kpi-dot" style="background:var(--cobalt-600);"></span>
+          </div>
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">Jalons en retard</div>
+              <div class="kpi-value" style="color:${overdue > 0 ? '#dc2626' : 'var(--navy-900)'};">${overdue}</div>
+              <div class="kpi-sub">À traiter en priorité</div>
+            </div>
+            <span class="kpi-dot" style="background:#dc2626;"></span>
+          </div>
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">À venir (14 jours)</div>
+              <div class="kpi-value">${next14}</div>
+              <div class="kpi-sub">Paiements, docs et appels</div>
+            </div>
+            <span class="kpi-dot" style="background:#d97706;"></span>
+          </div>
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">Jalons restants</div>
+              <div class="kpi-value">${totalPending}</div>
+              <div class="kpi-sub">Tous dossiers confondus</div>
+            </div>
+            <span class="kpi-dot" style="background:#059669;"></span>
+          </div>
+        `;
+      }
+
+      function computeTimelineRange(trips) {
+        const today = getToday();
+        let minDate = addDays(today, -35);
+        let maxDate = addDays(today, 120);
+
+        trips.forEach((t) => {
+          const dep = parseISO(t.dateDepart);
+          const ret = parseISO(t.dateRetour);
+          if (ret > maxDate) maxDate = addDays(ret, 21);
+          computeMilestones(t).forEach((m) => {
+            if (m.date < minDate) minDate = addDays(m.date, -14);
+            if (m.date > maxDate) maxDate = addDays(m.date, 21);
+          });
+        });
+
+        // Aligner sur le début du mois pour une lecture propre
+        minDate = new Date(minDate.getFullYear(), minDate.getMonth(), 1, 12);
+        return { minDate, maxDate, totalDays: Math.max(60, diffDays(maxDate, minDate) + 1) };
+      }
+
+      function renderGantt() {
+        const trips = getFilteredSortedTrips();
+        const pxPerDay = state.zoom;
+        const sidebarRows = document.getElementById('gantt-sidebar-rows');
+        const head = document.getElementById('gantt-timeline-head');
+        const body = document.getElementById('gantt-body');
+        const canvas = document.getElementById('gantt-canvas');
+        const countEl = document.getElementById('trip-count');
+
+        countEl.textContent = String(trips.length);
+        document.getElementById('zoom-slider').value = String(pxPerDay);
+        document.getElementById('zoom-label').textContent = `${pxPerDay} px/j`;
+
+        if (trips.length === 0) {
+          sidebarRows.innerHTML = `<div class="empty-state" style="padding:24px 12px;font-size:12px;">Aucun dossier affiché.</div>`;
+          head.innerHTML = '';
+          body.innerHTML = `<div class="empty-state">Aucun dossier ne correspond à votre recherche. Cliquez sur <strong>Nouveau dossier</strong> pour commencer.</div>`;
+          canvas.style.width = '100%';
+          return;
+        }
+
+        const { minDate, totalDays } = computeTimelineRange(trips);
+        const totalWidth = Math.max(600, totalDays * pxPerDay);
+        canvas.style.width = `${totalWidth}px`;
+
+        const xOf = (date) => diffDays(date, minDate) * pxPerDay;
+
+        // 1. En-tête des mois & jours
+        let headHtml = '';
+        let gridHtml = '';
+        let cur = new Date(minDate.getFullYear(), minDate.getMonth(), 1, 12);
+        const endLimit = addDays(minDate, totalDays);
+
+        while (cur < endLimit) {
+          const nextMonth = new Date(cur.getFullYear(), cur.getMonth() + 1, 1, 12);
+          const left = xOf(cur);
+          const width = Math.max(0, xOf(nextMonth > endLimit ? endLimit : nextMonth) - left);
+          headHtml += `<div class="month-band" style="left:${left}px;width:${width}px;">${MONTHS_FR[cur.getMonth()]} ${cur.getFullYear()}</div>`;
+          gridHtml += `<div class="gantt-month-line" style="left:${left}px;"></div>`;
+          cur = nextMonth;
+        }
+
+        // Graduations de jours adaptées au niveau de zoom
+        const step = pxPerDay >= 24 ? 1 : pxPerDay >= 12 ? 2 : pxPerDay >= 7 ? 7 : 14;
+        for (let i = 0; i < totalDays; i += step) {
+          const d = addDays(minDate, i);
+          const left = i * pxPerDay;
+          const w = step * pxPerDay;
+          headHtml += `<div class="day-tick" style="left:${left}px;width:${w}px;">${d.getDate()}</div>`;
+          if (pxPerDay >= 10) {
+            gridHtml += `<div class="gantt-grid-line" style="left:${left}px;"></div>`;
+          }
+        }
+
+        // Ligne Aujourd'hui
+        const today = getToday();
+        const todayX = xOf(today);
+        if (todayX >= 0 && todayX <= totalWidth) {
+          gridHtml += `<div class="today-line" data-today-x="${todayX}" style="left:${todayX}px;"></div>`;
+          headHtml += `<div class="today-tag" style="left:${todayX}px;">Aujourd'hui</div>`;
+        }
+
+        head.innerHTML = headHtml;
+
+        // 2. Lignes (ordre chronologique strict, sans sections)
+        let sidebarHtml = '';
+        let rowsHtml = gridHtml;
+
+        trips.forEach((trip) => {
+          const meta = CATEGORY_META[trip.category] || CATEGORY_META['Autre'];
+          const dep = parseISO(trip.dateDepart);
+          const ret = parseISO(trip.dateRetour);
+
+          sidebarHtml += `
+            <div class="gantt-row-label">
+              <div class="client-meta">
+                <div class="client-name" title="${escapeHtml(trip.clientName)}">${escapeHtml(trip.clientName)}</div>
+                <div class="client-sub">
+                  <span class="file-num">${escapeHtml(trip.fileNumber)}</span>
+                  <span class="cat-badge ${meta.badgeClass}">${escapeHtml(trip.category)}</span>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="icon-btn" data-edit="${escapeHtml(trip.id)}" title="Modifier le dossier" aria-label="Modifier">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button type="button" class="icon-btn del" data-delete="${escapeHtml(trip.id)}" title="Supprimer le dossier" aria-label="Supprimer">
+                  <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
+
+          const barLeft = xOf(dep);
+          const barWidth = Math.max(12, (diffDays(ret, dep) + 1) * pxPerDay);
+          const milestones = computeMilestones(trip);
+
+          let msHtml = '';
+          milestones.forEach((m) => {
+            const mx = xOf(m.date);
+            const tip = `<strong>${escapeHtml(m.label)}</strong><br>${escapeHtml(trip.clientName)} (${escapeHtml(trip.fileNumber)})<br>${formatShortFR(m.date)} · ${m.done ? 'Fait' : 'À faire'}<br><em>Cliquer pour basculer</em>`;
+            msHtml += `
+              <button
+                type="button"
+                class="milestone-dot ${m.done ? 'done' : ''}"
+                style="left:${mx}px;background-color:${m.color};"
+                data-toggle-ms="${escapeHtml(m.key)}"
+                data-tip="${escapeAttr(tip)}"
+                aria-label="${escapeAttr(m.label)}"
+              ></button>
+            `;
+          });
+
+          const barTip = `<strong>${escapeHtml(trip.clientName)}</strong> (${escapeHtml(trip.fileNumber)})<br>${escapeHtml(trip.category)}<br>${formatShortFR(dep)} → ${formatShortFR(ret)}`;
+          rowsHtml += `
+            <div class="gantt-row-track">
+              <div
+                class="trip-bar"
+                style="left:${barLeft}px;width:${barWidth}px;background-color:${meta.bar};"
+                data-edit="${escapeHtml(trip.id)}"
+                data-tip="${escapeAttr(barTip)}"
+              >${barWidth > 64 ? escapeHtml(trip.clientName) : ''}</div>
+              ${msHtml}
+            </div>
+          `;
+        });
+
+        sidebarRows.innerHTML = sidebarHtml;
+        body.innerHTML = rowsHtml;
+
+        // Bindings tooltips et actions
+        bindDynamicEvents();
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderGantt();
+      }
+
+      function scrollToToday(smooth = true) {
+        const scrollEl = document.getElementById('gantt-scroll');
+        const line = document.querySelector('.today-line');
+        if (!scrollEl || !line) return;
+        const x = Number(line.getAttribute('data-today-x')) || 0;
+        const target = Math.max(0, x - scrollEl.clientWidth / 2);
+        scrollEl.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' });
+      }
+
+      function bindDynamicEvents() {
+        document.querySelectorAll('[data-edit]').forEach((el) => {
+          el.addEventListener('click', () => openTripModal(el.getAttribute('data-edit')));
+        });
+        document.querySelectorAll('[data-delete]').forEach((el) => {
+          el.addEventListener('click', () => askDeleteTrip(el.getAttribute('data-delete')));
+        });
+        document.querySelectorAll('[data-toggle-ms]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const key = el.getAttribute('data-toggle-ms');
+            state.doneMap[key] = !state.doneMap[key];
+            persistState();
+            renderAll();
+          });
+        });
+        document.querySelectorAll('[data-tip]').forEach((el) => {
+          el.addEventListener('mouseenter', (e) => showTooltip(e, el.getAttribute('data-tip')));
+          el.addEventListener('mousemove', positionTooltip);
+          el.addEventListener('mouseleave', hideTooltip);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str);
+      }
+
+      /* =========================================================
+         MODALE AJOUT / MODIFICATION
+         ========================================================= */
+      function toggleDocsField() {
+        const cat = document.getElementById('trip-category').value;
+        document.getElementById('docs-field').style.display = cat === 'Forfait Sud' ? 'flex' : 'none';
+      }
+
+      function openTripModal(tripId = null) {
+        const modal = document.getElementById('trip-modal');
+        const err = document.getElementById('form-error');
+        err.style.display = 'none';
+
+        if (tripId) {
+          const t = state.trips.find((x) => x.id === tripId);
+          if (!t) return;
+          document.getElementById('modal-title').textContent = 'Modifier le dossier';
+          document.getElementById('trip-id').value = t.id;
+          document.getElementById('client-name').value = t.clientName;
+          document.getElementById('file-number').value = t.fileNumber;
+          document.getElementById('trip-category').value = t.category;
+          document.getElementById('date-depart').value = t.dateDepart;
+          document.getElementById('date-retour').value = t.dateRetour;
+          document.getElementById('payment-days').value = String(t.paymentDays || 45);
+          document.getElementById('docs-days').value = String(t.docsDays || 28);
+          document.getElementById('opt-pre-call').checked = Boolean(t.preCall);
+          document.getElementById('opt-post-call').checked = Boolean(t.postCall);
+          document.getElementById('opt-weekend-shift').checked = t.weekendShift !== false;
+        } else {
+          const today = getToday();
+          document.getElementById('modal-title').textContent = 'Nouveau dossier';
+          document.getElementById('trip-id').value = '';
+          document.getElementById('client-name').value = '';
+          document.getElementById('file-number').value = '';
+          document.getElementById('trip-category').value = 'Forfait Sud';
+          document.getElementById('date-depart').value = toISODate(addDays(today, 30));
+          document.getElementById('date-retour').value = toISODate(addDays(today, 37));
+          document.getElementById('payment-days').value = '45';
+          document.getElementById('docs-days').value = '28';
+          document.getElementById('opt-pre-call').checked = true;
+          document.getElementById('opt-post-call').checked = true;
+          document.getElementById('opt-weekend-shift').checked = true;
+        }
+
+        toggleDocsField();
+        modal.classList.add('open');
+      }
+
+      function closeTripModal() {
+        document.getElementById('trip-modal').classList.remove('open');
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        confirmCallback = null;
+        document.getElementById('confirm-modal').classList.remove('open');
+      }
+
+      function askDeleteTrip(tripId) {
+        const t = state.trips.find((x) => x.id === tripId);
+        if (!t) return;
+        openConfirm(
+          'Supprimer ce dossier ?',
+          `Voulez-vous vraiment supprimer le dossier de ${t.clientName} (${t.fileNumber}) ?`,
+          () => {
+            state.trips = state.trips.filter((x) => x.id !== tripId);
+            Object.keys(state.doneMap).forEach((k) => {
+              if (k.startsWith(`${tripId}_`)) delete state.doneMap[k];
+            });
+            persistState();
+            renderAll();
+            showToast('Dossier supprimé.');
+          }
+        );
+      }
+
+      /* =========================================================
+         IMPORT / EXPORT JSON
+         ========================================================= */
+      function exportJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `av2-sauvegarde-${toISODate(getToday())}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Sauvegarde JSON exportée.');
+      }
+
+      function importJSONFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.trips)) throw new Error('Format invalide');
+            state.trips = parsed.trips;
+            state.doneMap = parsed.doneMap && typeof parsed.doneMap === 'object' ? parsed.doneMap : {};
+            persistState();
+            renderAll();
+            scrollToToday(false);
+            showToast(`${state.trips.length} dossier(s) importé(s).`);
+          } catch {
+            showToast('Erreur : fichier JSON invalide.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      /* =========================================================
+         ÉCOUTEURS D'ÉVÉNEMENTS & INITIALISATION
+         ========================================================= */
+      function bindStaticEvents() {
+        document.getElementById('btn-add-trip').addEventListener('click', () => openTripModal(null));
+        document.getElementById('btn-close-modal').addEventListener('click', closeTripModal);
+        document.getElementById('btn-cancel-modal').addEventListener('click', closeTripModal);
+        document.getElementById('trip-category').addEventListener('change', toggleDocsField);
+
+        document.getElementById('trip-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const err = document.getElementById('form-error');
+          const id = document.getElementById('trip-id').value.trim();
+          const clientName = document.getElementById('client-name').value.trim();
+          const fileNumber = document.getElementById('file-number').value.trim();
+          const category = document.getElementById('trip-category').value;
+          const dateDepart = document.getElementById('date-depart').value;
+          const dateRetour = document.getElementById('date-retour').value;
+
+          if (!/^\d{9}$/.test(fileNumber)) {
+            err.textContent = 'Le numéro de dossier doit contenir exactement 9 chiffres.';
+            err.style.display = 'block';
+            return;
+          }
+          if (dateRetour < dateDepart) {
+            err.textContent = 'La date de retour doit être postérieure ou égale à la date de départ.';
+            err.style.display = 'block';
+            return;
+          }
+
+          const payload = {
+            id: id || `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            clientName,
+            fileNumber,
+            category,
+            dateDepart,
+            dateRetour,
+            paymentDays: Number(document.getElementById('payment-days').value),
+            docsDays: Number(document.getElementById('docs-days').value),
+            preCall: document.getElementById('opt-pre-call').checked,
+            postCall: document.getElementById('opt-post-call').checked,
+            weekendShift: document.getElementById('opt-weekend-shift').checked
+          };
+
+          if (id) {
+            const idx = state.trips.findIndex((t) => t.id === id);
+            if (idx >= 0) state.trips[idx] = payload;
+            showToast('Dossier mis à jour.');
+          } else {
+            state.trips.push(payload);
+            showToast('Nouveau dossier ajouté.');
+          }
+
+          persistState();
+          closeTripModal();
+          renderAll();
+        });
+
+        // Confirmation
+        document.getElementById('btn-close-confirm').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Recherche & filtre
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          persistState();
+          renderGantt();
+        });
+        document.getElementById('category-filter').addEventListener('change', (e) => {
+          state.categoryFilter = e.target.value;
+          persistState();
+          renderGantt();
+        });
+
+        // Zoom continu
+        const setZoom = (val) => {
+          const clamped = Math.min(42, Math.max(4, Math.round(val)));
+          if (clamped === state.zoom) return;
+          state.zoom = clamped;
+          persistState();
+          renderGantt();
+        };
+
+        document.getElementById('zoom-slider').addEventListener('input', (e) => setZoom(Number(e.target.value)));
+        document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(state.zoom + 3));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(state.zoom - 3));
+        document.getElementById('gantt-scroll').addEventListener('wheel', (e) => {
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            setZoom(state.zoom + (e.deltaY < 0 ? 2 : -2));
+          }
+        }, { passive: false });
+
+        document.getElementById('btn-today').addEventListener('click', () => scrollToToday(true));
+
+        // Export / Import
+        document.getElementById('btn-export').addEventListener('click', exportJSON);
+        document.getElementById('btn-import').addEventListener('click', () => document.getElementById('import-file-input').click());
+        document.getElementById('import-file-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          importJSONFile(file);
+          e.target.value = '';
+        });
+
+        // Tout effacer
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+          openConfirm(
+            'Effacer tous les dossiers ?',
+            'Cette action supprimera tous les dossiers et jalons enregistrés localement dans votre navigateur.',
+            () => {
+              state.trips = [];
+              state.doneMap = {};
+              persistState();
+              renderAll();
+              showToast('Tous les dossiers ont été effacés.');
+            }
+          );
+        });
+      }
+
+      async function init() {
+        await hydrateState();
+        document.getElementById('search-input').value = state.search || '';
+        document.getElementById('category-filter').value = state.categoryFilter || 'all';
+        bindStaticEvents();
+        renderAll();
+        setTimeout(() => scrollToToday(false), 60);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
