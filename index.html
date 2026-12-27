@@ -1,603 +1,1023 @@
-html_content = '''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AV2 — Suivi des dossiers voyages</title>
+  <title>AV2 — Suivi Voyages &amp; Jalons</title>
   <style>
+    /* =========================================================
+       AV2 — PALETTE BLEUE CONTRASTÉE & DESIGN AUTONOME (0 CDN)
+       ========================================================= */
     :root {
-      --bg: #eff6ff;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --border: #bfdbfe;
-      --border-strong: #93c5fd;
-      --navy: #0f2a5c;
-      --blue: #1d4ed8;
-      --blue-hover: #1e40af;
-      --blue-light: #dbeafe;
-      --text: #0f172a;
+      --navy-950: #0b192c;
+      --navy-900: #0f294a;
+      --navy-800: #163a66;
+      --cobalt-600: #1d4ed8;
+      --cobalt-700: #1e40af;
+      --steel-600: #0284c7;
+      --slate-600: #475569;
+      --ice-50: #f0f6fc;
+      --ice-100: #e2edf8;
+      --border: #c6d7eb;
+      --border-strong: #9cb8d9;
+      --text-main: #0f172a;
       --text-muted: #475569;
-      --sud-bg: #fef3c7;
+      --surface: #ffffff;
+      --today: #ef4444;
+
+      /* Catégories */
       --sud-bar: #d97706;
-      --sud-accent: #f59e0b;
+      --sud-bg: #fef3c7;
       --sud-text: #92400e;
-      --crois-bg: #dbeafe;
-      --crois-bar: #1e3a8a;
-      --crois-text: #1e3a8a;
-      --vol-bg: #e0f2fe;
-      --vol-bar: #0284c7;
-      --vol-text: #0369a1;
-      --autre-bg: #f1f5f9;
-      --autre-bar: #475569;
-      --autre-text: #334155;
-      --done: #16a34a;
-      --danger: #dc2626;
-      --radius: 12px;
+
+      --cruise-bar: #1e3a8a;
+      --cruise-bg: #dbeafe;
+      --cruise-text: #1e3a8a;
+
+      --flight-bar: #0284c7;
+      --flight-bg: #e0f2fe;
+      --flight-text: #075985;
+
+      --other-bar: #475569;
+      --other-bg: #f1f5f9;
+      --other-text: #334155;
+
+      /* Jalons (tous circulaires) */
+      --ms-payment: #dc2626;
+      --ms-docs: #d97706;
+      --ms-pre: #0284c7;
+      --ms-post: #059669;
+      --ms-done: #94a3b8;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
       --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 41, 74, 0.06);
+      --shadow-md: 0 8px 24px rgba(11, 25, 44, 0.14);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
-      margin: 0; padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.4;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--ice-50);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
     }
 
-    header {
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 20px;
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* En-tête */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-800));
+      color: #ffffff;
+      border-bottom: 1px solid #091526;
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      border-bottom: 2px solid var(--blue);
     }
+
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
+
     .brand-badge {
-      background: var(--blue);
-      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--cobalt-600);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
       font-weight: 800;
-      padding: 6px 10px;
-      border-radius: var(--radius-sm);
       letter-spacing: 0.5px;
-      font-size: 15px;
+      font-size: 16px;
     }
-    .brand h1 {
-      margin: 0;
-      font-size: 17px;
+
+    .brand-title {
+      font-size: 18px;
       font-weight: 700;
+      margin: 0;
+      line-height: 1.2;
     }
-    .brand small {
-      display: block;
-      font-size: 11px;
+
+    .brand-sub {
+      font-size: 12px;
       color: #bfdbfe;
+      margin: 2px 0 0;
     }
-    .header-actions {
+
+    .topbar-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
-    .status-pill {
+
+    .save-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(255,255,255,0.12);
-      border: 1px solid rgba(191,219,254,0.35);
-      color: #e0f2fe;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 500;
-    }
-    .status-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e0f2fe;
     }
 
-    button, .btn {
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--navy);
-      padding: 7px 12px;
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    /* Boutons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
       border-radius: var(--radius-sm);
+      border: 1px solid transparent;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
     }
-    button:hover { background: var(--blue-light); }
-    button.primary {
-      background: var(--blue);
-      color: #fff;
-      border-color: var(--blue);
-    }
-    button.primary:hover { background: var(--blue-hover); }
-    button.amber {
-      background: var(--sud-bar);
-      color: #fff;
-      border-color: var(--sud-bar);
-    }
-    button.amber:hover { background: #b45309; }
-    button.danger {
-      background: #fef2f2;
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-    button.danger:hover { background: #fee2e2; }
-    button.ghost-light {
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      border-color: rgba(191,219,254,0.4);
-    }
-    button.ghost-light:hover { background: rgba(255,255,255,0.22); }
 
-    main {
-      max-width: 1440px;
-      margin: 16px auto;
-      padding: 0 16px 32px;
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--cobalt-600);
+      color: #ffffff;
+      border-color: #1e40af;
+    }
+    .btn-primary:hover {
+      background: var(--cobalt-700);
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: var(--navy-900);
+      border-color: var(--border-strong);
+    }
+    .btn-light:hover {
+      background: var(--ice-100);
+    }
+
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-ghost-dark:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .btn-danger-outline:hover {
+      background: #fef2f2;
+    }
+
+    .btn-icon {
+      padding: 6px 8px;
+      min-width: 32px;
+      justify-content: center;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* Conteneur principal */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
     }
 
+    /* Bandeau résumé jalons à venir */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .kpi-card {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--navy-900);
+      line-height: 1;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .kpi-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Barre d'outils (recherche + zoom) */
     .toolbar {
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
+
     .toolbar-group {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
-    input[type="text"], input[type="date"], select {
-      border: 1px solid var(--border-strong);
+
+    .input, .select {
+      padding: 8px 11px;
       border-radius: var(--radius-sm);
-      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
       font-size: 13px;
-      color: var(--text);
-      background: var(--surface);
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
     }
-    input[type="range"] {
-      accent-color: var(--blue);
+
+    .input:focus, .select:focus {
+      border-color: var(--cobalt-600);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .search-input {
+      width: 240px;
+      max-width: 100%;
+    }
+
+    .zoom-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ice-50);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-900);
+    }
+
+    .zoom-slider {
+      width: 120px;
+      accent-color: var(--cobalt-600);
       cursor: pointer;
     }
 
+    /* Légende */
     .legend {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      background: #f8fbff;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       font-size: 12px;
       color: var(--text-muted);
     }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
     .legend-item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      font-weight: 500;
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      border: 1px solid transparent;
-    }
-    .badge.SUD { background: var(--sud-bg); color: var(--sud-text); border-color: #fcd34d; }
-    .badge.CROISIERE { background: var(--crois-bg); color: var(--crois-text); border-color: #93c5fd; }
-    .badge.VOL { background: var(--vol-bg); color: var(--vol-text); border-color: #7dd3fc; }
-    .badge.AUTRE { background: var(--autre-bg); color: var(--autre-text); border-color: #cbd5e1; }
 
-    .dot-legend {
-      width: 11px; height: 11px;
+    .legend-swatch {
+      width: 14px;
+      height: 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .legend-circle {
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       display: inline-block;
-      border: 2px solid #fff;
-      box-shadow: 0 0 0 1px rgba(15,23,42,0.25);
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
     }
 
     /* Gantt */
     .gantt-shell {
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
-    .gantt-body {
+
+    .gantt-wrapper {
       display: flex;
       width: 100%;
-      overflow: hidden;
+      position: relative;
+      border-top: 1px solid var(--border);
     }
+
     .gantt-sidebar {
-      width: 260px;
-      min-width: 260px;
+      width: 280px;
+      min-width: 220px;
+      flex-shrink: 0;
       border-right: 1px solid var(--border-strong);
-      background: var(--surface);
-      z-index: 2;
+      background: #ffffff;
+      z-index: 5;
     }
-    .gantt-sidebar-header {
-      height: 52px;
-      padding: 0 12px;
+
+    .gantt-sidebar-head {
+      height: 56px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
       font-size: 12px;
-      color: var(--navy);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--navy-900);
+      background: var(--ice-100);
+      border-bottom: 1px solid var(--border);
     }
+
     .gantt-row-label {
-      height: 52px;
+      height: 60px;
       padding: 6px 12px;
-      border-bottom: 1px solid #e2e8f0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .gantt-row-label:hover { background: #eff6ff; }
-    .gantt-row-top {
+      border-bottom: 1px solid var(--ice-100);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      background: #ffffff;
     }
+
+    .gantt-row-label:hover {
+      background: #f8fbff;
+    }
+
+    .client-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
     .client-name {
-      font-weight: 700;
       font-size: 13px;
-      color: var(--navy);
+      font-weight: 700;
+      color: var(--navy-900);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .file-num {
+
+    .client-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
       font-size: 11px;
       color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
+    .file-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--navy-800);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+
+    .cat-sud { background: var(--sud-bg); color: var(--sud-text); }
+    .cat-croisiere { background: var(--cruise-bg); color: var(--cruise-text); }
+    .cat-vols { background: var(--flight-bg); color: var(--flight-text); }
+    .cat-autre { background: var(--other-bg); color: var(--other-text); }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover {
+      background: var(--ice-100);
+      color: var(--navy-900);
+      border-color: var(--border);
+    }
+    .icon-btn.del:hover {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    /* Zone scrollable du Gantt */
     .gantt-scroll {
       flex: 1;
       overflow-x: auto;
       overflow-y: hidden;
       position: relative;
-      background: var(--surface);
+      background: #ffffff;
     }
+
     .gantt-canvas {
       position: relative;
-      min-height: 120px;
     }
-    .gantt-header {
-      height: 52px;
+
+    .gantt-timeline-head {
+      height: 56px;
       position: relative;
-      background: var(--surface-alt);
+      background: var(--ice-100);
       border-bottom: 1px solid var(--border);
     }
-    .month-label {
+
+    .month-band {
       position: absolute;
-      top: 4px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--navy);
-      padding-left: 6px;
-      border-left: 1px solid var(--border-strong);
-      height: 20px;
-      white-space: nowrap;
-    }
-    .day-tick {
-      position: absolute;
-      bottom: 4px;
-      font-size: 10px;
-      color: var(--text-muted);
-      transform: translateX(-50%);
-      white-space: nowrap;
-    }
-    .gantt-row {
-      height: 52px;
-      position: relative;
-      border-bottom: 1px solid #e2e8f0;
-    }
-    .gantt-row:hover { background: #f8fbff; }
-    .today-line {
-      position: absolute;
-      top: 0; bottom: 0;
-      width: 2px;
-      background: #dc2626;
-      z-index: 4;
-      pointer-events: none;
-    }
-    .trip-bar {
-      position: absolute;
-      top: 16px;
-      height: 20px;
-      border-radius: 6px;
-      z-index: 2;
+      top: 0;
+      height: 28px;
+      border-right: 1px solid var(--border-strong);
+      padding: 0 8px;
       display: flex;
       align-items: center;
-      padding: 0 6px;
-      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy-900);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .day-tick {
+      position: absolute;
+      top: 28px;
+      height: 28px;
+      border-right: 1px solid rgba(198, 215, 235, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 10px;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .gantt-body {
+      position: relative;
+    }
+
+    .gantt-grid-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid rgba(226, 237, 248, 0.9);
+      pointer-events: none;
+    }
+
+    .gantt-month-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid rgba(156, 184, 217, 0.65);
+      pointer-events: none;
+    }
+
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--today);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .today-tag {
+      position: absolute;
+      top: 4px;
+      transform: translateX(-50%);
+      background: var(--today);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .gantt-row-track {
+      height: 60px;
+      position: relative;
+      border-bottom: 1px solid var(--ice-100);
+    }
+
+    .gantt-row-track:hover {
+      background: rgba(240, 246, 252, 0.6);
+    }
+
+    .trip-bar {
+      position: absolute;
+      top: 19px;
+      height: 22px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      padding: 0 9px;
+      color: #ffffff;
+      font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
       cursor: pointer;
+      z-index: 3;
     }
+
+    /* Jalons uniformes (tous circulaires) */
     .milestone-dot {
       position: absolute;
-      top: 19px;
-      width: 14px;
-      height: 14px;
-      margin-left: -7px;
+      top: 30px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 0 0 1px rgba(15,23,42,0.35);
-      z-index: 5;
+      transform: translate(-50%, -50%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
       cursor: pointer;
-      transition: transform 0.12s;
+      z-index: 6;
+      padding: 0;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    .milestone-dot:hover { transform: scale(1.25); }
+
+    .milestone-dot:hover {
+      transform: translate(-50%, -50%) scale(1.25);
+      z-index: 10;
+    }
+
     .milestone-dot.done {
-      opacity: 0.45;
-      box-shadow: 0 0 0 2px var(--done);
+      background-color: var(--ms-done) !important;
+      opacity: 0.72;
+    }
+
+    .milestone-dot.done::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
     }
 
     .empty-state {
-      padding: 36px 20px;
+      padding: 40px 20px;
       text-align: center;
       color: var(--text-muted);
+      font-size: 14px;
     }
 
-    /* Modals */
+    /* Infobulle flottante */
+    .tooltip {
+      position: fixed;
+      z-index: 100;
+      background: var(--navy-950);
+      color: #ffffff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      pointer-events: none;
+      box-shadow: var(--shadow-md);
+      max-width: 260px;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .tasks-card { padding:16px; }
+    .tasks-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .tasks-head h2 { margin:0; color:var(--navy-900); font-size:17px; }
+    .tasks-head p { margin:5px 0 0; color:var(--text-muted); font-size:12px; }
+    .tasks-actions { display:flex; flex-wrap:wrap; gap:7px; }
+    .tasks-actions .active-tab { background:var(--navy-900); color:#fff; border-color:var(--navy-900); }
+    .task-list { margin-top:14px; border-top:1px solid var(--border); }
+    .task-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:10px 4px; border-bottom:1px solid var(--ice-100); }
+    .task-main { min-width:0; }
+    .task-title { font-size:13px; font-weight:700; color:var(--navy-900); }
+    .task-meta { margin-top:3px; font-size:11px; color:var(--text-muted); }
+    .task-date { white-space:nowrap; font-size:12px; font-weight:700; color:var(--navy-800); }
+    .task-row.is-done .task-title { color:#64748b; text-decoration:line-through; }
+    .task-check { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; white-space:nowrap; }
+    .task-check input { width:16px; height:16px; accent-color:#059669; }
+    .task-empty { padding:24px 8px; color:var(--text-muted); text-align:center; font-size:13px; }
+    @media (max-width:650px) { .task-row { grid-template-columns:minmax(0,1fr) auto; } .task-date { grid-column:1; grid-row:2; } .task-check { grid-column:2; grid-row:1 / span 2; } .tasks-actions { width:100%; } }
+
+    /* Modale */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.52);
+      background: rgba(11, 25, 44, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 80;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
     .modal {
-      background: var(--surface);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
+      max-width: 540px;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      max-height: 92vh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
-    .modal-header {
+
+    .modal-head {
       padding: 14px 18px;
-      background: var(--navy);
-      color: #fff;
+      background: var(--ice-100);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
-    .modal-header h2 { margin: 0; font-size: 16px; }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
     .modal-body {
-      padding: 16px 18px;
+      padding: 18px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-    .modal-footer {
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--cobalt-600);
+    }
+
+    .modal-foot {
       padding: 12px 18px;
-      background: var(--surface-alt);
       border-top: 1px solid var(--border);
+      background: #f8fbff;
       display: flex;
       justify-content: flex-end;
       gap: 8px;
     }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .field label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy);
-    }
-    .checkbox-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      padding-top: 4px;
-    }
-    .checkbox-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .import-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    .import-table th, .import-table td {
-      border: 1px solid var(--border);
-      padding: 6px 8px;
-      text-align: left;
-    }
-    .import-table th {
-      background: var(--surface-alt);
-      color: var(--navy);
-    }
-    .notice {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      border: 1px solid var(--border);
-      background: #eff6ff;
-      color: var(--navy);
-    }
-    .notice.error {
+
+    .form-error {
       background: #fef2f2;
-      border-color: #fecaca;
       color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy-950);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 120;
+      display: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    @media (max-width: 720px) {
+      .gantt-sidebar {
+        width: 185px;
+        min-width: 170px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-input {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="brand-badge">AV2</span>
-      <div>
-        <h1>Suivi des dossiers voyages</h1>
-        <small>Gantt chronologique &amp; jalons — import PDF PC-VOYAGES WEB ou JSON</small>
+
+  <!-- EN-TÊTE -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">AV2</div>
+        <div>
+          <h1 class="brand-title">Suivi Voyages &amp; Jalons</h1>
+          <p class="brand-sub">Frise chronologique continue · Sauvegarde locale automatique</p>
+        </div>
       </div>
-    </div>
-    <div class="header-actions">
-      <span class="status-pill" id="saveStatus" title="Persistance locale (localStorage + IndexedDB)">
-        <span class="status-dot"></span>
-        <span>Sauvegarde locale active</span>
-      </span>
-      <button class="amber" id="btnImportPdf">Importer PDF</button>
-      <input type="file" id="pdfFileInput" accept=".pdf,application/pdf" hidden />
-      <button class="ghost-light" id="btnImportJson">Importer JSON</button>
-      <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
-      <button class="ghost-light" id="btnExportJson">Exporter JSON</button>
-      <button class="primary" id="btnAddTrip">+ Nouveau dossier</button>
+
+      <div class="topbar-actions">
+        <span class="save-pill" id="save-status" title="État de la sauvegarde locale">
+          <span class="save-dot"></span>
+          <span id="save-status-text">Sauvegardé localement</span>
+        </span>
+        <button type="button" class="btn btn-ghost-dark" id="btn-import-pdf">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+          Importer un PDF
+        </button>
+        <input type="file" id="import-pdf-input" accept="application/pdf,.pdf" style="display:none;" />
+        <button type="button" class="btn btn-primary" id="btn-add-trip">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nouveau dossier
+        </button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <div id="alertBanner" class="notice error" style="display:none;"></div>
+  <main class="container">
+    <!-- RÉSUMÉ DES JALONS À VENIR -->
+    <section class="summary-strip" id="summary-strip"></section>
 
-    <div class="card toolbar">
-      <div class="toolbar-group">
-        <input type="text" id="searchInput" placeholder="Rechercher client ou # dossier…" />
-        <select id="typeFilter">
-          <option value="ALL">Tous les types</option>
-          <option value="SUD">Forfait Sud</option>
-          <option value="CROISIERE">Croisière</option>
-          <option value="VOL">Vols secs</option>
-          <option value="AUTRE">Autre</option>
-        </select>
-        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--navy);font-weight:600;cursor:pointer;">
-          <input type="checkbox" id="weekendShift" checked />
-          Décaler les jalons de week-end au vendredi
-        </label>
+    <section class="card tasks-card">
+      <div class="tasks-head">
+        <div><h2>Liste de tâches</h2><p>Les jalons des dossiers deviennent des tâches à cocher, puis à archiver.</p></div>
+        <div class="tasks-actions">
+          <button type="button" class="btn btn-light" id="btn-show-active">À faire</button>
+          <button type="button" class="btn btn-light" id="btn-show-archive">Archives</button>
+          <button type="button" class="btn btn-primary" id="btn-archive-done">Archiver les tâches terminées</button>
+        </div>
+      </div>
+      <div id="task-list" class="task-list"></div>
+    </section>
+
+    <!-- OUTILS & GANTT -->
+    <section class="card gantt-shell">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <input type="search" id="search-input" class="input search-input" placeholder="Rechercher client ou nº dossier..." />
+          <select id="category-filter" class="select" aria-label="Filtrer par catégorie">
+            <option value="all">Toutes les catégories</option>
+            <option value="Forfait Sud">Forfait Sud</option>
+            <option value="Croisière">Croisière</option>
+            <option value="Vols secs">Vols secs</option>
+            <option value="Autre">Autre</option>
+          </select>
+        </div>
+
+        <div class="toolbar-group">
+          <div class="zoom-box" title="Zoom continu (ou Ctrl + molette sur le Gantt)">
+            <button type="button" class="btn btn-light btn-icon" id="btn-zoom-out" aria-label="Dézoomer">−</button>
+            <input type="range" min="4" max="42" step="1" value="14" id="zoom-slider" class="zoom-slider" aria-label="Niveau de zoom" />
+            <button type="button" class="btn btn-light btn-icon" id="btn-zoom-in" aria-label="Zoomer">+</button>
+            <span id="zoom-label">14 px/j</span>
+          </div>
+          <button type="button" class="btn btn-light" id="btn-today">
+            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Aujourd'hui
+          </button>
+          <button type="button" class="btn btn-danger-outline" id="btn-clear-all" title="Effacer tous les dossiers">
+            Tout effacer
+          </button>
+        </div>
       </div>
 
-      <div class="toolbar-group">
-        <button id="btnZoomOut" title="Dézoomer">−</button>
-        <input type="range" id="zoomSlider" min="3" max="36" step="1" value="10" style="width:140px;" />
-        <button id="btnZoomIn" title="Zoomer">+</button>
-        <span id="zoomLabel" style="font-size:12px;color:var(--text-muted);min-width:60px;text-align:center;">10 px/j</span>
-        <button class="primary" id="btnToday">Aujourd'hui</button>
-      </div>
-    </div>
-
-    <div class="card legend">
-      <span class="legend-item"><span class="badge SUD">Forfait Sud</span></span>
-      <span class="legend-item"><span class="badge CROISIERE">Croisière</span></span>
-      <span class="legend-item"><span class="badge VOL">Vols secs</span></span>
-      <span class="legend-item"><span class="badge AUTRE">Autre</span></span>
-      <span style="color:#cbd5e1;">|</span>
-      <span class="legend-item"><span class="dot-legend" style="background:#dc2626;"></span> Paiement final</span>
-      <span class="legend-item"><span class="dot-legend" style="background:#d97706;"></span> Documents (Sud)</span>
-      <span class="legend-item"><span class="dot-legend" style="background:#0284c7;"></span> Appel pré-départ</span>
-      <span class="legend-item"><span class="dot-legend" style="background:#16a34a;"></span> Suivi post-retour</span>
-      <span style="margin-left:auto;font-size:11px;">Astuce : maintenez <strong>Ctrl + molette</strong> sur le Gantt pour zoomer.</span>
-    </div>
-
-    <div class="gantt-shell">
-      <div class="gantt-body">
+      <div class="gantt-wrapper" id="gantt-wrapper">
         <div class="gantt-sidebar">
-          <div class="gantt-sidebar-header">
-            <span>Dossier (tri par départ)</span>
-            <span id="tripCount">0</span>
+          <div class="gantt-sidebar-head">
+            <span>Dossiers (tri par départ)</span>
+            <span id="trip-count">0</span>
           </div>
-          <div id="ganttLabels"></div>
+          <div id="gantt-sidebar-rows"></div>
         </div>
-        <div class="gantt-scroll" id="ganttScroll">
-          <div class="gantt-canvas" id="ganttCanvas">
-            <div class="gantt-header" id="ganttHeader"></div>
-            <div id="ganttRows"></div>
+
+        <div class="gantt-scroll" id="gantt-scroll">
+          <div class="gantt-canvas" id="gantt-canvas">
+            <div class="gantt-timeline-head" id="gantt-timeline-head"></div>
+            <div class="gantt-body" id="gantt-body"></div>
           </div>
         </div>
       </div>
-      <div id="emptyState" class="empty-state" style="display:none;">
-        Aucun dossier pour le moment. Cliquez sur <strong>Importer PDF</strong>, <strong>Importer JSON</strong> ou <strong>+ Nouveau dossier</strong>.
+
+      <div class="legend">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--sud-bar);"></span>Forfait Sud</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--cruise-bar);"></span>Croisière</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--flight-bar);"></span>Vols secs</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--other-bar);"></span>Autre</span>
+        </div>
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-payment);"></span>Paiement final</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-docs);"></span>Envoi des documents</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-pre);"></span>Appel pré-départ</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-post);"></span>Suivi post-retour</span>
+          <span class="legend-item"><span class="legend-circle" style="background:var(--ms-done);"></span>Fait (cliquer pour basculer)</span>
+        </div>
       </div>
-    </div>
+    </section>
+
   </main>
 
-  <!-- Modal Ajouter / Modifier un dossier -->
-  <div class="modal-backdrop" id="tripModal">
+  <!-- INFOBULLE -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODALE AJOUT / MODIFICATION -->
+  <div class="modal-backdrop" id="trip-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal">
-      <div class="modal-header">
-        <h2 id="tripModalTitle">Nouveau dossier</h2>
-        <button class="ghost-light" id="closeTripModal">Fermer</button>
+      <div class="modal-head">
+        <h2 class="modal-title" id="modal-title">Nouveau dossier</h2>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Fermer">✕</button>
       </div>
-      <form id="tripForm">
+      <form id="trip-form">
         <div class="modal-body">
-          <input type="hidden" id="fId" />
+          <div class="form-error" id="form-error"></div>
+          <input type="hidden" id="trip-id" />
+
           <div class="form-grid">
-            <div class="field">
-              <label for="fClient">Nom du client *</label>
-              <input type="text" id="fClient" required placeholder="Ex: Tremblay, Marie" />
+            <div class="field full">
+              <label for="client-name">Nom du client</label>
+              <input type="text" id="client-name" class="input" placeholder="Ex. Tremblay, Sophie" required />
             </div>
+
             <div class="field">
-              <label for="fFileNum">Numéro de dossier (9 chiffres) *</label>
-              <input type="text" id="fFileNum" required pattern="\d{9}" placeholder="Ex: 123456789" />
+              <label for="file-number">Nº de dossier (9 chiffres)</label>
+              <input type="text" id="file-number" class="input" inputmode="numeric" maxlength="9" placeholder="202600123" required />
             </div>
+
             <div class="field">
-              <label for="fType">Type de voyage</label>
-              <select id="fType">
-                <option value="SUD">Forfait Sud</option>
-                <option value="CROISIERE">Croisière</option>
-                <option value="VOL">Vols secs</option>
-                <option value="AUTRE">Autre</option>
+              <label for="trip-category">Catégorie</label>
+              <select id="trip-category" class="select">
+                <option value="Forfait Sud">Forfait Sud</option>
+                <option value="Croisière">Croisière</option>
+                <option value="Vols secs">Vols secs</option>
+                <option value="Autre">Autre</option>
               </select>
             </div>
+
             <div class="field">
-              <label for="fPayDays">Paiement final (jours avant départ)</label>
-              <select id="fPayDays">
+              <label for="date-depart">Date de départ</label>
+              <input type="date" id="date-depart" class="input" required />
+            </div>
+
+            <div class="field">
+              <label for="date-retour">Date de retour</label>
+              <input type="date" id="date-retour" class="input" required />
+            </div>
+
+            <div class="field">
+              <label for="payment-days">Paiement final (jours avant départ)</label>
+              <select id="payment-days" class="select">
                 <option value="120">120 jours</option>
                 <option value="90">90 jours</option>
                 <option value="60">60 jours</option>
@@ -605,724 +1025,1028 @@ html_content = '''<!DOCTYPE html>
                 <option value="30">30 jours</option>
               </select>
             </div>
-            <div class="field">
-              <label for="fDepart">Date de départ *</label>
-              <input type="date" id="fDepart" required />
-            </div>
-            <div class="field">
-              <label for="fReturn">Date de retour *</label>
-              <input type="date" id="fReturn" required />
-            </div>
-            <div class="field" id="docDaysField">
-              <label for="fDocDays">Remise documents (Forfait Sud)</label>
-              <select id="fDocDays">
-                <option value="44">44 jours</option>
+
+            <div class="field" id="docs-field">
+              <label for="docs-days">Envoi des documents de voyage</label>
+              <select id="docs-days" class="select">
+                <option value="45">45 jours</option>
                 <option value="28" selected>28 jours</option>
                 <option value="21">21 jours</option>
               </select>
             </div>
-          </div>
-          <div class="checkbox-row">
-            <label><input type="checkbox" id="fPreCall" checked /> Appel pré-départ (J-2)</label>
-            <label><input type="checkbox" id="fPostCall" checked /> Suivi post-retour (J+7)</label>
+
+            <div class="field full">
+              <label class="check-row">
+                <input type="checkbox" id="opt-pre-call" checked />
+                <span>Appel pré-départ (J-2 / J-3)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-post-call" checked />
+                <span>Suivi post-retour (J+7)</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="opt-weekend-shift" checked disabled />
+                <span>Ajuster automatiquement toute date butoir tombant le week-end au vendredi précédent</span>
+              </label>
+            </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="danger" id="btnDeleteTrip" style="margin-right:auto;display:none;">Supprimer</button>
-          <button type="button" id="cancelTripModal">Annuler</button>
-          <button type="submit" class="primary">Enregistrer</button>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-light" id="btn-cancel-modal">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal Validation Import PDF -->
-  <div class="modal-backdrop" id="pdfModal">
-    <div class="modal" style="max-width:780px;">
-      <div class="modal-header">
-        <h2>Validation de l'import PDF (PC-VOYAGES WEB)</h2>
-        <button class="ghost-light" id="closePdfModal">Fermer</button>
+  <!-- MODALE CONFIRMATION (sans confirm() natif) -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-head">
+        <h2 class="modal-title" id="confirm-title">Confirmation</h2>
+        <button type="button" class="icon-btn" id="btn-close-confirm" aria-label="Fermer">✕</button>
       </div>
       <div class="modal-body">
-        <div class="notice" id="pdfSummary">Analyse en cours…</div>
-        <div style="overflow-x:auto;">
-          <table class="import-table">
-            <thead>
-              <tr>
-                <th>Importer</th>
-                <th>Dossier (9 chiffres)</th>
-                <th>Client</th>
-                <th>Départ</th>
-                <th>Retour</th>
-                <th>Type</th>
-              </tr>
-            </thead>
-            <tbody id="pdfPreviewBody"></tbody>
-          </table>
-        </div>
+        <p id="confirm-message" style="margin:0; font-size:14px; color:var(--text-main);"></p>
       </div>
-      <div class="modal-footer">
-        <button type="button" id="cancelPdfModal">Annuler</button>
-        <button type="button" class="amber" id="confirmPdfImport">Ajouter les dossiers sélectionnés</button>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-light" id="btn-confirm-cancel">Annuler</button>
+        <button type="button" class="btn btn-danger-outline" id="btn-confirm-ok">Confirmer</button>
       </div>
     </div>
   </div>
 
+  <!-- ÉCRAN DE VALIDATION DE L’IMPORT PDF -->
+  <div class="modal-backdrop" id="pdf-review-modal" role="dialog" aria-modal="true" aria-labelledby="pdf-review-title">
+    <div class="modal" style="max-width:1100px;width:calc(100% - 28px);">
+      <div class="modal-head"><h2 class="modal-title" id="pdf-review-title">Valider les dossiers importés</h2><button type="button" class="icon-btn" id="btn-close-pdf-review" aria-label="Fermer">✕</button></div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px;color:var(--text-muted);font-size:13px;">Vérifie chaque dossier avant de l’ajouter. Les doublons sont décochés par défaut; coche-les seulement si tu souhaites mettre à jour le dossier existant. Tu peux corriger la catégorie et les délais directement ici.</p>
+        <div id="pdf-review-summary" style="font-weight:700;margin-bottom:10px;"></div>
+        <div id="pdf-review-list" style="display:grid;gap:10px;"></div>
+      </div>
+      <div class="modal-foot"><button type="button" class="btn btn-light" id="btn-cancel-pdf-review">Annuler l’import</button><button type="button" class="btn btn-primary" id="btn-confirm-pdf-review">Importer les dossiers sélectionnés</button></div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     (function () {
-      const STORAGE_KEY = "av2_state_v1";
-      const DB_NAME = "av2_db";
-      const DB_STORE = "state";
+      'use strict';
 
-      const TYPE_META = {
-        SUD: { label: "Forfait Sud", bar: "#d97706" },
-        CROISIERE: { label: "Croisière", bar: "#1e3a8a" },
-        VOL: { label: "Vols secs", bar: "#0284c7" },
-        AUTRE: { label: "Autre", bar: "#475569" }
+      /* =========================================================
+         CONSTANTES & PERSISTANCE (localStorage + miroir IndexedDB)
+         ========================================================= */
+      const STORAGE_KEY = 'av2_state_v1';
+      const IDB_NAME = 'av2_backup_db';
+      const IDB_STORE = 'state_store';
+      const IDB_KEY = 'current';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      const CATEGORY_META = {
+        'Forfait Sud': { bar: '#d97706', badgeClass: 'cat-sud' },
+        'Croisière':   { bar: '#1e3a8a', badgeClass: 'cat-croisiere' },
+        'Vols secs':   { bar: '#0284c7', badgeClass: 'cat-vols' },
+        'Autre':       { bar: '#475569', badgeClass: 'cat-autre' }
       };
 
-      const MS_COLORS = {
-        pay: "#dc2626",
-        doc: "#d97706",
-        pre: "#0284c7",
-        post: "#16a34a"
+      const MILESTONE_META = {
+        payment: { label: 'Paiement final', color: '#dc2626' },
+        docs:    { label: 'Envoi des documents', color: '#d97706' },
+        pre:     { label: 'Appel pré-départ', color: '#0284c7' },
+        post:    { label: 'Suivi post-retour', color: '#059669' }
       };
+
+      const MONTHS_FR = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juill.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 
       let state = {
         trips: [],
-        done: {},
-        zoom: 10,
-        weekendShift: true
+        doneMap: {}, // { "tripId_type": true }
+        archivedMap: {},
+        taskView: 'active',
+        zoom: 14,
+        search: '',
+        categoryFilter: 'all',
+        updatedAt: null
       };
 
-      let pendingPdfTrips = [];
+      let confirmCallback = null;
 
-      function showError(msg) {
-        const el = document.getElementById("alertBanner");
-        if (!el) return;
-        el.textContent = msg;
-        el.style.display = "block";
-      }
-      function hideError() {
-        const el = document.getElementById("alertBanner");
-        if (el) el.style.display = "none";
+      /* =========================================================
+         UTILITAIRES DATES
+         ========================================================= */
+      function toISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
       }
 
-      // IndexedDB helpers (mirror backup)
-      function openDB() {
-        return new Promise((resolve, reject) => {
-          if (!window.indexedDB) return reject(new Error("IndexedDB non disponible"));
-          const req = indexedDB.open(DB_NAME, 1);
-          req.onupgradeneeded = () => {
-            if (!req.result.objectStoreNames.contains(DB_STORE)) {
-              req.result.createObjectStore(DB_STORE);
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
+      function parseISO(iso) {
+        if (!iso || typeof iso !== 'string') return new Date();
+        const parts = iso.split('-').map(Number);
+        return new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1, 12, 0, 0, 0);
+      }
+
+      function addDays(date, days) {
+        const d = new Date(date.getTime());
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+
+      function diffDays(a, b) {
+        const aMid = new Date(a.getFullYear(), a.getMonth(), a.getDate(), 12).getTime();
+        const bMid = new Date(b.getFullYear(), b.getMonth(), b.getDate(), 12).getTime();
+        return Math.round((aMid - bMid) / DAY_MS);
+      }
+
+      function formatShortFR(date) {
+        return `${date.getDate()} ${MONTHS_FR[date.getMonth()]} ${date.getFullYear()}`;
+      }
+
+      function applyWeekendShift(date, enabled) {
+        if (!enabled) return date;
+        const d = new Date(date.getTime());
+        const day = d.getDay(); // 0 = dim, 6 = sam
+        if (day === 6) d.setDate(d.getDate() - 1);
+        else if (day === 0) d.setDate(d.getDate() - 2);
+        return d;
+      }
+
+      function getToday() {
+        const now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+      }
+
+      /* =========================================================
+         DONNÉES DE DÉMONSTRATION (1RE VISITE UNIQUEMENT)
+         ========================================================= */
+      function buildDemoTrips() {
+        const today = getToday();
+        const d = (offset) => toISODate(addDays(today, offset));
+        return [
+          {
+            id: 'demo-1',
+            clientName: 'Tremblay, Sophie',
+            fileNumber: '202604101',
+            category: 'Forfait Sud',
+            dateDepart: d(24),
+            dateRetour: d(31),
+            paymentDays: 45,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          },
+          {
+            id: 'demo-2',
+            clientName: 'Bouchard, Marc-Antoine',
+            fileNumber: '202604218',
+            category: 'Croisière',
+            dateDepart: d(48),
+            dateRetour: d(58),
+            paymentDays: 90,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          },
+          {
+            id: 'demo-3',
+            clientName: 'Gagnon, Mélanie',
+            fileNumber: '202604305',
+            category: 'Vols secs',
+            dateDepart: d(16),
+            dateRetour: d(26),
+            paymentDays: 30,
+            docsDays: 21,
+            preCall: true,
+            postCall: false,
+            weekendShift: true
+          },
+          {
+            id: 'demo-4',
+            clientName: 'Lavoie, Jean-François',
+            fileNumber: '202604492',
+            category: 'Forfait Sud',
+            dateDepart: d(68),
+            dateRetour: d(75),
+            paymentDays: 45,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          },
+          {
+            id: 'demo-5',
+            clientName: 'Roy, Caroline',
+            fileNumber: '202604510',
+            category: 'Autre',
+            dateDepart: d(95),
+            dateRetour: d(104),
+            paymentDays: 60,
+            docsDays: 28,
+            preCall: true,
+            postCall: true,
+            weekendShift: true
+          }
+        ];
+      }
+
+      /* =========================================================
+         INDEXEDDB HELPER (MIROIR DE SAUVEGARDE)
+         ========================================================= */
+      function openIDB() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(null); return; }
+          try {
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
         });
       }
 
-      async function idbSave(data) {
+      async function saveToIDB(payload) {
+        const db = await openIDB();
+        if (!db) return;
         try {
-          const db = await openDB();
-          const tx = db.transaction(DB_STORE, "readwrite");
-          tx.objectStore(DB_STORE).put(data, STORAGE_KEY);
-        } catch (e) {}
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(payload, IDB_KEY);
+        } catch {
+          // Ignore silently
+        }
       }
 
-      async function idbLoad() {
-        try {
-          const db = await openDB();
-          return await new Promise((resolve) => {
-            const tx = db.transaction(DB_STORE, "readonly");
-            const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+      async function loadFromIDB() {
+        const db = await openIDB();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
-          });
-        } catch (e) {
-          return null;
-        }
+          } catch {
+            resolve(null);
+          }
+        });
       }
 
-      function saveState() {
-        const payload = JSON.stringify(state);
+      function updateSaveBadge(text) {
+        const el = document.getElementById('save-status-text');
+        if (el) el.textContent = text;
+      }
+
+      function persistState() {
+        state.updatedAt = new Date().toISOString();
+        const serialized = JSON.stringify(state);
         try {
-          localStorage.setItem(STORAGE_KEY, payload);
-        } catch (e) {
-          showError("Impossible de sauvegarder dans localStorage. Utilisez Exporter JSON pour sauvegarder vos dossiers.");
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+          updateSaveBadge('Sauvegardé · ' + new Date().toLocaleTimeString('fr-CA', { hour: '2-digit', minute: '2-digit' }));
+        } catch {
+          updateSaveBadge('Stockage limité');
         }
-        idbSave(state);
-        const pill = document.getElementById("saveStatus");
-        if (pill) {
-          pill.lastElementChild.textContent = "Sauvegardé (" + state.trips.length + " dossier" + (state.trips.length > 1 ? "s" : "") + ")";
-        }
+        saveToIDB(serialized);
       }
 
-      async function loadState() {
-        let loaded = null;
+      async function hydrateState() {
+        let raw = null;
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) loaded = JSON.parse(raw);
-        } catch (e) {}
-        if (!loaded) {
-          loaded = await idbLoad();
+          raw = window.localStorage.getItem(STORAGE_KEY);
+        } catch {
+          raw = null;
         }
-        if (loaded && Array.isArray(loaded.trips)) {
-          state = {
-            trips: loaded.trips,
-            done: loaded.done || {},
-            zoom: Number(loaded.zoom) || 10,
-            weekendShift: loaded.weekendShift !== false
-          };
+        if (!raw) {
+          raw = await loadFromIDB();
         }
-        document.getElementById("zoomSlider").value = state.zoom;
-        document.getElementById("zoomLabel").textContent = state.zoom + " px/j";
-        document.getElementById("weekendShift").checked = state.weekendShift;
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.trips)) {
+              state = {
+                trips: parsed.trips,
+                doneMap: parsed.doneMap && typeof parsed.doneMap === 'object' ? parsed.doneMap : {},
+                archivedMap: parsed.archivedMap && typeof parsed.archivedMap === 'object' ? parsed.archivedMap : {},
+                taskView: 'active',
+                zoom: typeof parsed.zoom === 'number' ? Math.min(42, Math.max(4, parsed.zoom)) : 14,
+                search: parsed.search || '',
+                categoryFilter: parsed.categoryFilter || 'all',
+                updatedAt: parsed.updatedAt || null
+              };
+              updateSaveBadge('Données chargées');
+              return;
+            }
+          } catch {
+            // Fallback demo
+          }
+        }
+        // Première visite : charger des dossiers de démo
+        state.trips = buildDemoTrips();
+        state.doneMap = { 'demo-1_payment': true };
+        persistState();
       }
 
-      // Date helpers
-      function parseISO(str) {
-        const [y, m, d] = (str || "").split("-").map(Number);
-        return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
-      }
-      function toISO(date) {
-        const y = date.getUTCFullYear();
-        const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-        const d = String(date.getUTCDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
-      function addDays(date, days) {
-        const copy = new Date(date.getTime());
-        copy.setUTCDate(copy.getUTCDate() + days);
-        return copy;
-      }
-      function diffDays(a, b) {
-        return Math.round((a.getTime() - b.getTime()) / 86400000);
-      }
-      function applyWeekendRule(date) {
-        if (!state.weekendShift) return date;
-        const day = date.getUTCDay();
-        if (day === 6) return addDays(date, -1); // samedi -> vendredi
-        if (day === 0) return addDays(date, -2); // dimanche -> vendredi
-        return date;
-      }
-
+      /* =========================================================
+         CALCUL DES JALONS
+         ========================================================= */
       function computeMilestones(trip) {
-        const dep = parseISO(trip.depart);
-        const ret = parseISO(trip.retour);
+        const dep = parseISO(trip.dateDepart);
+        const ret = parseISO(trip.dateRetour);
         const list = [];
 
-        if (trip.payDays) {
+        const pushMs = (type, rawDate) => {
+          const finalDate = applyWeekendShift(rawDate, true);
+          const key = `${trip.id}_${type}`;
           list.push({
-            id: trip.id + "_pay",
-            type: "pay",
-            label: "Paiement final",
-            date: applyWeekendRule(addDays(dep, -Number(trip.payDays)))
+            key,
+            type,
+            label: MILESTONE_META[type].label,
+            color: MILESTONE_META[type].color,
+            date: finalDate,
+            iso: toISODate(finalDate),
+            done: Boolean(state.doneMap[key])
           });
-        }
-        if (trip.type === "SUD" && trip.docDays) {
-          list.push({
-            id: trip.id + "_doc",
-            type: "doc",
-            label: "Remise documents",
-            date: applyWeekendRule(addDays(dep, -Number(trip.docDays)))
-          });
-        }
+        };
+
+        // Paiement final
+        pushMs('payment', addDays(dep, -(Number(trip.paymentDays) || 45)));
+
+        // Envoi des documents de voyage
+        if (trip.docsEnabled !== false) pushMs('docs', addDays(dep, -(Number(trip.docsDays) || 28)));
+
+        // Appel pré-départ (J-3 ou J-2)
         if (trip.preCall) {
-          list.push({
-            id: trip.id + "_pre",
-            type: "pre",
-            label: "Appel pré-départ",
-            date: applyWeekendRule(addDays(dep, -2))
-          });
+          pushMs('pre', addDays(dep, -2));
         }
+
+        // Suivi post-retour (J+7)
         if (trip.postCall) {
-          list.push({
-            id: trip.id + "_post",
-            type: "post",
-            label: "Suivi post-retour",
-            date: applyWeekendRule(addDays(ret, 7))
-          });
+          pushMs('post', addDays(ret, 7));
         }
+
         return list;
       }
 
-      function getFilteredTrips() {
-        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-        const tf = document.getElementById("typeFilter").value;
+      function getFilteredSortedTrips() {
+        const q = (state.search || '').trim().toLowerCase();
+        const cat = state.categoryFilter || 'all';
+
         return state.trips
           .filter((t) => {
-            if (tf !== "ALL" && t.type !== tf) return false;
+            if (cat !== 'all' && t.category !== cat) return false;
             if (!q) return true;
-            return (
-              (t.client || "").toLowerCase().includes(q) ||
-              (t.fileNum || "").toLowerCase().includes(q)
-            );
+            return (t.clientName || '').toLowerCase().includes(q) || (t.fileNumber || '').toLowerCase().includes(q);
           })
-          .sort((a, b) => (a.depart || "").localeCompare(b.depart || ""));
+          .sort((a, b) => a.dateDepart.localeCompare(b.dateDepart));
+      }
+
+      /* =========================================================
+         TOAST & INFOBULLE
+         ========================================================= */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2600);
+      }
+
+      const tooltipEl = document.getElementById('tooltip');
+      function showTooltip(e, html) {
+        tooltipEl.innerHTML = html;
+        tooltipEl.style.display = 'block';
+        positionTooltip(e);
+      }
+      function positionTooltip(e) {
+        const pad = 12;
+        let x = e.clientX + pad;
+        let y = e.clientY + pad;
+        const rect = tooltipEl.getBoundingClientRect();
+        if (x + rect.width > window.innerWidth - 10) x = e.clientX - rect.width - pad;
+        if (y + rect.height > window.innerHeight - 10) y = e.clientY - rect.height - pad;
+        tooltipEl.style.left = `${x}px`;
+        tooltipEl.style.top = `${y}px`;
+      }
+      function hideTooltip() {
+        tooltipEl.style.display = 'none';
+      }
+
+      /* =========================================================
+         RENDU DU RÉSUMÉ & DU GANTT
+         ========================================================= */
+      function renderSummary() {
+        const strip = document.getElementById('summary-strip');
+        const today = getToday();
+        let overdue = 0;
+        let next14 = 0;
+        let totalPending = 0;
+
+        state.trips.forEach((t) => {
+          computeMilestones(t).forEach((m) => {
+            if (m.done) return;
+            totalPending++;
+            const delta = diffDays(m.date, today);
+            if (delta < 0) overdue++;
+            else if (delta <= 14) next14++;
+          });
+        });
+
+        strip.innerHTML = `
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">Dossiers actifs</div>
+              <div class="kpi-value">${state.trips.length}</div>
+              <div class="kpi-sub">Classés par date de départ</div>
+            </div>
+            <span class="kpi-dot" style="background:var(--cobalt-600);"></span>
+          </div>
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">Jalons en retard</div>
+              <div class="kpi-value" style="color:${overdue > 0 ? '#dc2626' : 'var(--navy-900)'};">${overdue}</div>
+              <div class="kpi-sub">À traiter en priorité</div>
+            </div>
+            <span class="kpi-dot" style="background:#dc2626;"></span>
+          </div>
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">À venir (14 jours)</div>
+              <div class="kpi-value">${next14}</div>
+              <div class="kpi-sub">Paiements, docs et appels</div>
+            </div>
+            <span class="kpi-dot" style="background:#d97706;"></span>
+          </div>
+          <div class="card kpi-card">
+            <div>
+              <div class="kpi-label">Jalons restants</div>
+              <div class="kpi-value">${totalPending}</div>
+              <div class="kpi-sub">Tous dossiers confondus</div>
+            </div>
+            <span class="kpi-dot" style="background:#059669;"></span>
+          </div>
+        `;
+      }
+
+      function computeTimelineRange(trips) {
+        const today = getToday();
+        let minDate = addDays(today, -35);
+        let maxDate = addDays(today, 120);
+
+        trips.forEach((t) => {
+          const dep = parseISO(t.dateDepart);
+          const ret = parseISO(t.dateRetour);
+          if (ret > maxDate) maxDate = addDays(ret, 21);
+          computeMilestones(t).forEach((m) => {
+            if (m.date < minDate) minDate = addDays(m.date, -14);
+            if (m.date > maxDate) maxDate = addDays(m.date, 21);
+          });
+        });
+
+        // Aligner sur le début du mois pour une lecture propre
+        minDate = new Date(minDate.getFullYear(), minDate.getMonth(), 1, 12);
+        return { minDate, maxDate, totalDays: Math.max(60, diffDays(maxDate, minDate) + 1) };
       }
 
       function renderGantt() {
-        const trips = getFilteredTrips();
-        const labelsEl = document.getElementById("ganttLabels");
-        const headerEl = document.getElementById("ganttHeader");
-        const rowsEl = document.getElementById("ganttRows");
-        const canvasEl = document.getElementById("ganttCanvas");
-        const emptyEl = document.getElementById("emptyState");
-        document.getElementById("tripCount").textContent = String(trips.length);
+        const trips = getFilteredSortedTrips();
+        const pxPerDay = state.zoom;
+        const sidebarRows = document.getElementById('gantt-sidebar-rows');
+        const head = document.getElementById('gantt-timeline-head');
+        const body = document.getElementById('gantt-body');
+        const canvas = document.getElementById('gantt-canvas');
+        const countEl = document.getElementById('trip-count');
 
-        labelsEl.innerHTML = "";
-        headerEl.innerHTML = "";
-        rowsEl.innerHTML = "";
+        countEl.textContent = String(trips.length);
+        document.getElementById('zoom-slider').value = String(pxPerDay);
+        document.getElementById('zoom-label').textContent = `${pxPerDay} px/j`;
 
-        if (!trips.length) {
-          emptyEl.style.display = "block";
-          canvasEl.style.width = "100%";
+        if (trips.length === 0) {
+          sidebarRows.innerHTML = `<div class="empty-state" style="padding:24px 12px;font-size:12px;">Aucun dossier affiché.</div>`;
+          head.innerHTML = '';
+          body.innerHTML = `<div class="empty-state">Aucun dossier ne correspond à votre recherche. Cliquez sur <strong>Nouveau dossier</strong> pour commencer.</div>`;
+          canvas.style.width = '100%';
           return;
         }
-        emptyEl.style.display = "none";
 
-        const pxPerDay = state.zoom;
-        const today = new Date();
-        const todayUTC = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+        const { minDate, totalDays } = computeTimelineRange(trips);
+        const totalWidth = Math.max(600, totalDays * pxPerDay);
+        canvas.style.width = `${totalWidth}px`;
 
-        let minDate = addDays(todayUTC, -30);
-        let maxDate = addDays(todayUTC, 150);
+        const xOf = (date) => diffDays(date, minDate) * pxPerDay;
 
-        trips.forEach((t) => {
-          const dep = parseISO(t.depart);
-          const ret = parseISO(t.retour);
-          if (ret > maxDate) maxDate = addDays(ret, 30);
-          computeMilestones(t).forEach((ms) => {
-            if (ms.date < minDate) minDate = addDays(ms.date, -14);
-            if (ms.date > maxDate) maxDate = addDays(ms.date, 14);
-          });
-        });
+        // 1. En-tête des mois & jours
+        let headHtml = '';
+        let gridHtml = '';
+        let cur = new Date(minDate.getFullYear(), minDate.getMonth(), 1, 12);
+        const endLimit = addDays(minDate, totalDays);
 
-        const totalDays = Math.max(60, diffDays(maxDate, minDate) + 1);
-        const totalWidth = totalDays * pxPerDay;
-        canvasEl.style.width = totalWidth + "px";
-
-        // Month labels
-        const cursor = new Date(Date.UTC(minDate.getUTCFullYear(), minDate.getUTCMonth(), 1));
-        const monthNames = ["Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin", "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."];
-        while (cursor <= maxDate) {
-          const offsetDays = diffDays(cursor, minDate);
-          if (offsetDays >= 0) {
-            const mEl = document.createElement("div");
-            mEl.className = "month-label";
-            mEl.style.left = (offsetDays * pxPerDay) + "px";
-            mEl.textContent = monthNames[cursor.getUTCMonth()] + " " + cursor.getUTCFullYear();
-            headerEl.appendChild(mEl);
-          }
-          cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+        while (cur < endLimit) {
+          const nextMonth = new Date(cur.getFullYear(), cur.getMonth() + 1, 1, 12);
+          const left = xOf(cur);
+          const width = Math.max(0, xOf(nextMonth > endLimit ? endLimit : nextMonth) - left);
+          headHtml += `<div class="month-band" style="left:${left}px;width:${width}px;">${MONTHS_FR[cur.getMonth()]} ${cur.getFullYear()}</div>`;
+          gridHtml += `<div class="gantt-month-line" style="left:${left}px;"></div>`;
+          cur = nextMonth;
         }
 
-        // Day ticks depending on zoom
-        const step = pxPerDay >= 20 ? 1 : pxPerDay >= 10 ? 7 : 14;
+        // Graduations de jours adaptées au niveau de zoom
+        const step = pxPerDay >= 24 ? 1 : pxPerDay >= 12 ? 2 : pxPerDay >= 7 ? 7 : 14;
         for (let i = 0; i < totalDays; i += step) {
           const d = addDays(minDate, i);
-          const tick = document.createElement("div");
-          tick.className = "day-tick";
-          tick.style.left = (i * pxPerDay) + "px";
-          tick.textContent = d.getUTCDate() + "/" + (d.getUTCMonth() + 1);
-          headerEl.appendChild(tick);
+          const left = i * pxPerDay;
+          const w = step * pxPerDay;
+          headHtml += `<div class="day-tick" style="left:${left}px;width:${w}px;">${d.getDate()}</div>`;
+          if (pxPerDay >= 10) {
+            gridHtml += `<div class="gantt-grid-line" style="left:${left}px;"></div>`;
+          }
         }
 
-        // Today vertical line
-        const todayOffset = diffDays(todayUTC, minDate) * pxPerDay;
-        const todayLine = document.createElement("div");
-        todayLine.className = "today-line";
-        todayLine.style.left = todayOffset + "px";
-        rowsEl.appendChild(todayLine);
+        // Ligne Aujourd'hui
+        const today = getToday();
+        const todayX = xOf(today);
+        if (todayX >= 0 && todayX <= totalWidth) {
+          gridHtml += `<div class="today-line" data-today-x="${todayX}" style="left:${todayX}px;"></div>`;
+          headHtml += `<div class="today-tag" style="left:${todayX}px;">Aujourd'hui</div>`;
+        }
 
-        trips.forEach((t) => {
-          const meta = TYPE_META[t.type] || TYPE_META.AUTRE;
+        head.innerHTML = headHtml;
 
-          // Sidebar label (client name + 9-digit file number only)
-          const labelRow = document.createElement("div");
-          labelRow.className = "gantt-row-label";
-          labelRow.onclick = () => openTripModal(t);
-          labelRow.innerHTML =
-            '<div class="gantt-row-top">' +
-              '<span class="client-name" title="' + escapeHtml(t.client) + '">' + escapeHtml(t.client) + '</span>' +
-              '<span class="badge ' + t.type + '">' + meta.label + '</span>' +
-            '</div>' +
-            '<span class="file-num">#' + escapeHtml(t.fileNum) + '</span>';
-          labelsEl.appendChild(labelRow);
+        // 2. Lignes (ordre chronologique strict, sans sections)
+        let sidebarHtml = '';
+        let rowsHtml = gridHtml;
 
-          // Timeline row
-          const row = document.createElement("div");
-          row.className = "gantt-row";
+        trips.forEach((trip) => {
+          const meta = CATEGORY_META[trip.category] || CATEGORY_META['Autre'];
+          const dep = parseISO(trip.dateDepart);
+          const ret = parseISO(trip.dateRetour);
 
-          const dep = parseISO(t.depart);
-          const ret = parseISO(t.retour);
-          const barLeft = diffDays(dep, minDate) * pxPerDay;
-          const barWidth = Math.max(10, (diffDays(ret, dep) + 1) * pxPerDay);
+          sidebarHtml += `
+            <div class="gantt-row-label">
+              <div class="client-meta">
+                <div class="client-name" title="${escapeHtml(trip.clientName)}">${escapeHtml(trip.clientName)}</div>
+                <div class="client-sub">
+                  <span class="file-num">${escapeHtml(trip.fileNumber)}</span>
+                  <span class="cat-badge ${meta.badgeClass}">${escapeHtml(trip.category)}</span>
+                </div>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="icon-btn" data-edit="${escapeHtml(trip.id)}" title="Modifier le dossier" aria-label="Modifier">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+                <button type="button" class="icon-btn del" data-delete="${escapeHtml(trip.id)}" title="Supprimer le dossier" aria-label="Supprimer">
+                  <svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            </div>
+          `;
 
-          const bar = document.createElement("div");
-          bar.className = "trip-bar";
-          bar.style.left = barLeft + "px";
-          bar.style.width = barWidth + "px";
-          bar.style.background = meta.bar;
-          bar.title = t.client + " (#" + t.fileNum + ") : " + t.depart + " → " + t.retour;
-          bar.textContent = barWidth > 55 ? (t.depart.slice(5) + " → " + t.retour.slice(5)) : "";
-          bar.onclick = () => openTripModal(t);
-          row.appendChild(bar);
+          const barLeft = xOf(dep);
+          const barWidth = Math.max(12, (diffDays(ret, dep) + 1) * pxPerDay);
+          const milestones = computeMilestones(trip);
 
-          computeMilestones(t).forEach((ms) => {
-            const dot = document.createElement("div");
-            dot.className = "milestone-dot" + (state.done[ms.id] ? " done" : "");
-            dot.style.left = (diffDays(ms.date, minDate) * pxPerDay) + "px";
-            dot.style.background = MS_COLORS[ms.type] || "#475569";
-            dot.title = ms.label + " — " + toISO(ms.date) + (state.done[ms.id] ? " (Complété — cliquer pour rouvrir)" : " (Cliquer pour marquer fait)");
-            dot.onclick = (ev) => {
-              ev.stopPropagation();
-              state.done[ms.id] = !state.done[ms.id];
-              saveState();
-              renderGantt();
-            };
-            row.appendChild(dot);
+          let msHtml = '';
+          milestones.forEach((m) => {
+            const mx = xOf(m.date);
+            const tip = `<strong>${escapeHtml(m.label)}</strong><br>${escapeHtml(trip.clientName)} (${escapeHtml(trip.fileNumber)})<br>${formatShortFR(m.date)} · ${m.done ? 'Fait' : 'À faire'}<br><em>Cliquer pour basculer</em>`;
+            msHtml += `
+              <button
+                type="button"
+                class="milestone-dot ${m.done ? 'done' : ''}"
+                style="left:${mx}px;background-color:${m.color};"
+                data-toggle-ms="${escapeHtml(m.key)}"
+                data-tip="${escapeAttr(tip)}"
+                aria-label="${escapeAttr(m.label)}"
+              ></button>
+            `;
           });
 
-          rowsEl.appendChild(row);
+          const barTip = `<strong>${escapeHtml(trip.clientName)}</strong> (${escapeHtml(trip.fileNumber)})<br>${escapeHtml(trip.category)}<br>${formatShortFR(dep)} → ${formatShortFR(ret)}`;
+          rowsHtml += `
+            <div class="gantt-row-track">
+              <div
+                class="trip-bar"
+                style="left:${barLeft}px;width:${barWidth}px;background-color:${meta.bar};"
+                data-edit="${escapeHtml(trip.id)}"
+                data-tip="${escapeAttr(barTip)}"
+              >${barWidth > 64 ? escapeHtml(trip.clientName) : ''}</div>
+              ${msHtml}
+            </div>
+          `;
+        });
+
+        sidebarRows.innerHTML = sidebarHtml;
+        body.innerHTML = rowsHtml;
+
+        // Bindings tooltips et actions
+        bindDynamicEvents();
+      }
+
+      function renderTasks() {
+        const host = document.getElementById('task-list');
+        const archivedView = state.taskView === 'archive';
+        document.getElementById('btn-show-active').classList.toggle('active-tab', !archivedView);
+        document.getElementById('btn-show-archive').classList.toggle('active-tab', archivedView);
+        const tasks = [];
+        state.trips.forEach((trip) => computeMilestones(trip).forEach((m) => {
+          if (Boolean(state.archivedMap[m.key]) === archivedView) tasks.push({ ...m, trip });
+        }));
+        tasks.sort((a,b) => a.date - b.date);
+        if (!tasks.length) {
+          host.innerHTML = `<div class="task-empty">${archivedView ? 'Aucune tâche archivée.' : 'Aucune tâche à afficher.'}</div>`;
+          return;
+        }
+        host.innerHTML = tasks.map((task) => `
+          <div class="task-row ${task.done ? 'is-done' : ''}">
+            <div class="task-main">
+              <div class="task-title">${escapeHtml(task.label)} — ${escapeHtml(task.trip.clientName)}</div>
+              <div class="task-meta">Dossier ${escapeHtml(task.trip.fileNumber)} · Départ ${formatShortFR(parseISO(task.trip.dateDepart))} · Retour ${formatShortFR(parseISO(task.trip.dateRetour))}</div>
+            </div>
+            <div class="task-date">${formatShortFR(task.date)}</div>
+            <label class="task-check">
+              ${archivedView ? `<button class="btn btn-light" type="button" data-restore-task="${escapeAttr(task.key)}">Restaurer</button>` : `<input type="checkbox" data-task-done="${escapeAttr(task.key)}" ${task.done ? 'checked' : ''} /> DONE`}
+            </label>
+          </div>`).join('');
+        host.querySelectorAll('[data-task-done]').forEach((el) => el.addEventListener('change', () => {
+          state.doneMap[el.getAttribute('data-task-done')] = el.checked;
+          persistState(); renderAll();
+        }));
+        host.querySelectorAll('[data-restore-task]').forEach((el) => el.addEventListener('click', () => {
+          delete state.archivedMap[el.getAttribute('data-restore-task')];
+          persistState(); renderAll();
+        }));
+      }
+
+      function archiveDoneTasks() {
+        let count = 0;
+        state.trips.forEach((trip) => computeMilestones(trip).forEach((m) => {
+          if (m.done && !state.archivedMap[m.key]) { state.archivedMap[m.key] = true; count++; }
+        }));
+        if (!count) { showToast('Aucune tâche terminée à archiver.'); return; }
+        state.taskView = 'archive';
+        persistState(); renderAll();
+        showToast(`${count} tâche(s) archivée(s).`);
+      }
+
+      function renderAll() {
+        renderSummary();
+        renderGantt();
+        renderTasks();
+      }
+
+      function scrollToToday(smooth = true) {
+        const scrollEl = document.getElementById('gantt-scroll');
+        const line = document.querySelector('.today-line');
+        if (!scrollEl || !line) return;
+        const x = Number(line.getAttribute('data-today-x')) || 0;
+        const target = Math.max(0, x - scrollEl.clientWidth / 2);
+        scrollEl.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' });
+      }
+
+      function bindDynamicEvents() {
+        document.querySelectorAll('[data-edit]').forEach((el) => {
+          el.addEventListener('click', () => openTripModal(el.getAttribute('data-edit')));
+        });
+        document.querySelectorAll('[data-delete]').forEach((el) => {
+          el.addEventListener('click', () => askDeleteTrip(el.getAttribute('data-delete')));
+        });
+        document.querySelectorAll('[data-toggle-ms]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const key = el.getAttribute('data-toggle-ms');
+            state.doneMap[key] = !state.doneMap[key];
+            persistState();
+            renderAll();
+          });
+        });
+        document.querySelectorAll('[data-tip]').forEach((el) => {
+          el.addEventListener('mouseenter', (e) => showTooltip(e, el.getAttribute('data-tip')));
+          el.addEventListener('mousemove', positionTooltip);
+          el.addEventListener('mouseleave', hideTooltip);
         });
       }
 
-      function scrollToToday() {
-        const scrollEl = document.getElementById("ganttScroll");
-        const todayLine = document.querySelector(".today-line");
-        if (scrollEl && todayLine) {
-          const left = parseFloat(todayLine.style.left || "0");
-          scrollEl.scrollLeft = Math.max(0, left - scrollEl.clientWidth * 0.25);
-        }
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      function escapeHtml(s) {
-        return String(s || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+      function escapeAttr(str) {
+        return escapeHtml(str);
       }
 
-      // Trip modal
-      function openTripModal(trip) {
-        const modal = document.getElementById("tripModal");
-        const title = document.getElementById("tripModalTitle");
-        const delBtn = document.getElementById("btnDeleteTrip");
+      /* =========================================================
+         MODALE AJOUT / MODIFICATION
+         ========================================================= */
+      function toggleDocsField() {
+        document.getElementById('docs-field').style.display = 'flex';
+      }
 
-        if (trip) {
-          title.textContent = "Modifier le dossier #" + trip.fileNum;
-          document.getElementById("fId").value = trip.id;
-          document.getElementById("fClient").value = trip.client || "";
-          document.getElementById("fFileNum").value = trip.fileNum || "";
-          document.getElementById("fType").value = trip.type || "SUD";
-          document.getElementById("fPayDays").value = String(trip.payDays || 45);
-          document.getElementById("fDocDays").value = String(trip.docDays || 28);
-          document.getElementById("fDepart").value = trip.depart || "";
-          document.getElementById("fReturn").value = trip.retour || "";
-          document.getElementById("fPreCall").checked = trip.preCall !== false;
-          document.getElementById("fPostCall").checked = trip.postCall !== false;
-          delBtn.style.display = "inline-flex";
+      function openTripModal(tripId = null) {
+        const modal = document.getElementById('trip-modal');
+        const err = document.getElementById('form-error');
+        err.style.display = 'none';
+
+        if (tripId) {
+          const t = state.trips.find((x) => x.id === tripId);
+          if (!t) return;
+          document.getElementById('modal-title').textContent = 'Modifier le dossier';
+          document.getElementById('trip-id').value = t.id;
+          document.getElementById('client-name').value = t.clientName;
+          document.getElementById('file-number').value = t.fileNumber;
+          document.getElementById('trip-category').value = t.category;
+          document.getElementById('date-depart').value = t.dateDepart;
+          document.getElementById('date-retour').value = t.dateRetour;
+          document.getElementById('payment-days').value = String(t.paymentDays || 45);
+          document.getElementById('docs-days').value = String(t.docsDays || 28);
+          document.getElementById('opt-pre-call').checked = Boolean(t.preCall);
+          document.getElementById('opt-post-call').checked = Boolean(t.postCall);
+          document.getElementById('opt-weekend-shift').checked = t.weekendShift !== false;
         } else {
-          title.textContent = "Nouveau dossier";
-          document.getElementById("tripForm").reset();
-          document.getElementById("fId").value = "";
-          document.getElementById("fType").value = "SUD";
-          document.getElementById("fPayDays").value = "45";
-          document.getElementById("fDocDays").value = "28";
-          document.getElementById("fPreCall").checked = true;
-          document.getElementById("fPostCall").checked = true;
-          delBtn.style.display = "none";
+          const today = getToday();
+          document.getElementById('modal-title').textContent = 'Nouveau dossier';
+          document.getElementById('trip-id').value = '';
+          document.getElementById('client-name').value = '';
+          document.getElementById('file-number').value = '';
+          document.getElementById('trip-category').value = 'Forfait Sud';
+          document.getElementById('date-depart').value = toISODate(addDays(today, 30));
+          document.getElementById('date-retour').value = toISODate(addDays(today, 37));
+          document.getElementById('payment-days').value = '45';
+          document.getElementById('docs-days').value = '28';
+          document.getElementById('opt-pre-call').checked = true;
+          document.getElementById('opt-post-call').checked = true;
+          document.getElementById('opt-weekend-shift').checked = true;
         }
-        toggleDocField();
-        modal.classList.add("open");
+
+        toggleDocsField();
+        modal.classList.add('open');
       }
 
-      function toggleDocField() {
-        const isSud = document.getElementById("fType").value === "SUD";
-        document.getElementById("docDaysField").style.display = isSud ? "flex" : "none";
+      function closeTripModal() {
+        document.getElementById('trip-modal').classList.remove('open');
       }
 
-      // Dynamic PDF.js loader
-      function loadPdfJs() {
-        return new Promise((resolve, reject) => {
-          if (window.pdfjsLib) return resolve(window.pdfjsLib);
-          const s = document.createElement("script");
-          s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-          s.onload = () => {
-            if (window.pdfjsLib) {
-              window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-              resolve(window.pdfjsLib);
-            } else {
-              reject(new Error("PDF.js non initialisé"));
-            }
-          };
-          s.onerror = () => reject(new Error("Impossible de charger PDF.js depuis le CDN."));
-          document.head.appendChild(s);
-        });
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.add('open');
       }
 
-      function normalizeDate(str) {
-        if (!str) return "";
-        if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-        const m = str.match(/(\d{2})[\/\-](\d{2})[\/\-](\d{4})/);
-        if (m) return m[3] + "-" + m[2] + "-" + m[1];
-        return "";
+      function closeConfirm() {
+        confirmCallback = null;
+        document.getElementById('confirm-modal').classList.remove('open');
       }
 
-      function detectType(text) {
-        const u = (text || "").toUpperCase();
-        if (u.includes("CROIS") || u.includes("CRUISE")) return "CROISIERE";
-        if (u.includes("VOL SEC") || u.includes("AIR ONLY") || u.includes("FLIGHT")) return "VOL";
-        if (u.includes("FORFAIT") || u.includes("SUD") || u.includes("SUN") || u.includes("TRANSAT") || u.includes("VACANCES")) return "SUD";
-        return "AUTRE";
+      function askDeleteTrip(tripId) {
+        const t = state.trips.find((x) => x.id === tripId);
+        if (!t) return;
+        openConfirm(
+          'Supprimer ce dossier ?',
+          `Voulez-vous vraiment supprimer le dossier de ${t.clientName} (${t.fileNumber}) ?`,
+          () => {
+            state.trips = state.trips.filter((x) => x.id !== tripId);
+            Object.keys(state.doneMap).forEach((k) => {
+              if (k.startsWith(`${tripId}_`)) delete state.doneMap[k];
+            });
+            persistState();
+            renderAll();
+            showToast('Dossier supprimé.');
+          }
+        );
       }
 
-      function parsePcVoyagesText(fullText) {
-        const results = [];
-        const seen = new Set();
-        const fileRegex = /\b(\d{9})\b/g;
-        let match;
+      /* =========================================================
+         IMPORT PDF — RAPPORT PC-VOYAGES
+         ========================================================= */
+      function normalizePdfLine(value) {
+        return String(value || '').replace(/\s+/g, ' ').trim();
+      }
 
-        while ((match = fileRegex.exec(fullText)) !== null) {
-          const fileNum = match[1];
-          if (seen.has(fileNum)) continue;
-          const start = Math.max(0, match.index - 20);
-          const end = Math.min(fullText.length, match.index + 240);
-          const chunk = fullText.slice(start, end).replace(/\s+/g, " ");
-
-          const dates = chunk.match(/\b(\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})\b/g) || [];
-          const depart = normalizeDate(dates[0] || "");
-          const retour = normalizeDate(dates[1] || dates[0] || "");
-
-          // Guess client name near the file number
-          let client = chunk
-            .replace(fileNum, "")
-            .replace(/\b(\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})\b/g, "")
-            .trim()
-            .split(/\s{2,}|\|/)[0] || "Client " + fileNum;
-          client = client.slice(0, 42).trim();
-
-          if (depart) {
-            seen.add(fileNum);
-            results.push({
-              id: "t_" + fileNum + "_" + Date.now() + Math.floor(Math.random() * 1000),
-              fileNum,
-              client,
-              depart,
-              retour: retour || depart,
-              type: detectType(chunk),
-              payDays: 45,
-              docDays: 28,
-              preCall: true,
-              postCall: true
+      async function importPDFFile(file) {
+        if (!file) return;
+        if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+          showToast('Format refusé : sélectionnez un fichier PDF.');
+          return;
+        }
+        if (!window.pdfjsLib) {
+          showToast('Le lecteur PDF ne s’est pas chargé. Vérifiez votre connexion Internet.');
+          return;
+        }
+        try {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const lines = [];
+          for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+            const page = await pdf.getPage(pageNo);
+            const content = await page.getTextContent();
+            const rows = new Map();
+            content.items.forEach((item) => {
+              if (!item.str || !item.str.trim()) return;
+              const y = Math.round(item.transform[5] / 2) * 2;
+              if (!rows.has(y)) rows.set(y, []);
+              rows.get(y).push({ x: item.transform[4], text: item.str });
+            });
+            [...rows.entries()].sort((a,b) => b[0]-a[0]).forEach(([,items]) => {
+              const line = normalizePdfLine(items.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' '));
+              if (line) lines.push(line);
             });
           }
-        }
-        return results;
-      }
-
-      async function handlePdfFile(file) {
-        if (!file) return;
-        hideError();
-        try {
-          const pdfjs = await loadPdfJs();
-          const buf = await file.arrayBuffer();
-          const pdf = await pdfjs.getDocument({ data: buf }).promise;
-          let fullText = "";
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const content = await page.getTextContent();
-            const line = content.items.map((it) => it.str).join(" ");
-            fullText += line + "\n";
+          const headerRe = /^(\d{9})\s+(\d{1,3})\s+(\d{2}-\d{2}-\d{4})\s+(\d{2}-\d{2}-\d{4})\s+(.*)$/;
+          const parsed = [];
+          let current = null;
+          const toISO = (fr) => { const [d,m,y] = fr.split('-'); return `${y}-${m}-${d}`; };
+          for (const line of lines) {
+            const match = line.match(headerRe);
+            if (match) {
+              const client = match[5].replace(/\s*\([^)]*@[^)]*\)\s*$/, '').trim();
+              current = {
+                id: `pdf-${match[1]}`, clientName: client || `Client ${match[1]}`,
+                fileNumber: match[1], category: 'Autre',
+                dateDepart: toISO(match[3]), dateRetour: toISO(match[4]),
+                paymentDays: 45, docsDays: 28, preCall: true, postCall: true, weekendShift: true
+              };
+              parsed.push(current);
+              continue;
+            }
+            if (current) {
+              const upper = line.toUpperCase();
+              if (/\b(MSCCRU|VACCRU|CROASS)\b/.test(upper)) current.category = 'Croisière';
+              else if (/\b(INTVOL|TSVVOL|AIRVOL)\w*/.test(upper) && current.category === 'Autre') current.category = 'Vols secs';
+              else if (/\b(VACFOR|VATFOR|SIGFOR|CLUFOR|TSVFOR)\b/.test(upper) && current.category === 'Autre') current.category = 'Forfait Sud';
+            }
           }
-
-          pendingPdfTrips = parsePcVoyagesText(fullText);
-          openPdfModal(pendingPdfTrips, file.name);
+          const unique = new Map();
+          parsed.forEach((trip) => unique.set(trip.fileNumber, trip));
+          const imported = [...unique.values()];
+          if (!imported.length) throw new Error('Aucun dossier reconnu dans ce PDF PC-Voyages.');
+          openPdfReview(imported);
         } catch (err) {
-          showError("Erreur lors de la lecture du PDF : " + (err.message || err));
+          console.error(err);
+          showToast(`Import PDF impossible : ${err.message || 'format non reconnu'}`);
         }
       }
 
-      function openPdfModal(trips, fileName) {
-        const tbody = document.getElementById("pdfPreviewBody");
-        const summary = document.getElementById("pdfSummary");
-        tbody.innerHTML = "";
+      /* =========================================================
+         ÉCOUTEURS D'ÉVÉNEMENTS & INITIALISATION
+         ========================================================= */
+      function bindStaticEvents() {
+        document.getElementById('btn-add-trip').addEventListener('click', () => openTripModal(null));
+        document.getElementById('btn-close-modal').addEventListener('click', closeTripModal);
+        document.getElementById('btn-cancel-modal').addEventListener('click', closeTripModal);
+        document.getElementById('trip-category').addEventListener('change', toggleDocsField);
 
-        if (!trips.length) {
-          summary.textContent = "Aucun dossier (numéro à 9 chiffres + dates) détecté dans « " + fileName + " ». Vérifiez que le PDF est bien un rapport texte PC-VOYAGES WEB.";
-        } else {
-          summary.textContent = trips.length + " dossier(s) détecté(s) dans « " + fileName + " ». Ajustez si besoin puis cliquez sur Ajouter.";
-        }
-
-        trips.forEach((t, idx) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML =
-            '<td><input type="checkbox" class="pdf-chk" data-idx="' + idx + '" checked /></td>' +
-            '<td><input type="text" class="pdf-num" data-idx="' + idx + '" value="' + escapeHtml(t.fileNum) + '" style="width:96px;" /></td>' +
-            '<td><input type="text" class="pdf-client" data-idx="' + idx + '" value="' + escapeHtml(t.client) + '" style="width:170px;" /></td>' +
-            '<td><input type="date" class="pdf-dep" data-idx="' + idx + '" value="' + escapeHtml(t.depart) + '" /></td>' +
-            '<td><input type="date" class="pdf-ret" data-idx="' + idx + '" value="' + escapeHtml(t.retour) + '" /></td>' +
-            '<td><select class="pdf-type" data-idx="' + idx + '">' +
-              '<option value="SUD"' + (t.type === "SUD" ? " selected" : "") + '>Forfait Sud</option>' +
-              '<option value="CROISIERE"' + (t.type === "CROISIERE" ? " selected" : "") + '>Croisière</option>' +
-              '<option value="VOL"' + (t.type === "VOL" ? " selected" : "") + '>Vols secs</option>' +
-              '<option value="AUTRE"' + (t.type === "AUTRE" ? " selected" : "") + '>Autre</option>' +
-            '</select></td>';
-          tbody.appendChild(tr);
-        });
-
-        document.getElementById("pdfModal").classList.add("open");
-      }
-
-      // Wire events
-      document.getElementById("btnAddTrip").onclick = () => openTripModal(null);
-      document.getElementById("closeTripModal").onclick = () => document.getElementById("tripModal").classList.remove("open");
-      document.getElementById("cancelTripModal").onclick = () => document.getElementById("tripModal").classList.remove("open");
-      document.getElementById("fType").onchange = toggleDocField;
-
-      document.getElementById("tripForm").onsubmit = (e) => {
-        e.preventDefault();
-        const id = document.getElementById("fId").value || ("t_" + Date.now());
-        const trip = {
-          id,
-          client: document.getElementById("fClient").value.trim(),
-          fileNum: document.getElementById("fFileNum").value.trim(),
-          type: document.getElementById("fType").value,
-          payDays: Number(document.getElementById("fPayDays").value),
-          docDays: Number(document.getElementById("fDocDays").value),
-          depart: document.getElementById("fDepart").value,
-          retour: document.getElementById("fReturn").value,
-          preCall: document.getElementById("fPreCall").checked,
-          postCall: document.getElementById("fPostCall").checked
-        };
-        const idx = state.trips.findIndex((t) => t.id === id);
-        if (idx >= 0) state.trips[idx] = trip;
-        else state.trips.push(trip);
-        saveState();
-        renderGantt();
-        document.getElementById("tripModal").classList.remove("open");
-      };
-
-      document.getElementById("btnDeleteTrip").onclick = () => {
-        const id = document.getElementById("fId").value;
-        state.trips = state.trips.filter((t) => t.id !== id);
-        saveState();
-        renderGantt();
-        document.getElementById("tripModal").classList.remove("open");
-      };
-
-      // PDF events
-      document.getElementById("btnImportPdf").onclick = () => document.getElementById("pdfFileInput").click();
-      document.getElementById("pdfFileInput").onchange = (e) => {
-        const file = e.target.files[0];
-        e.target.value = "";
-        handlePdfFile(file);
-      };
-      document.getElementById("closePdfModal").onclick = () => document.getElementById("pdfModal").classList.remove("open");
-      document.getElementById("cancelPdfModal").onclick = () => document.getElementById("pdfModal").classList.remove("open");
-      document.getElementById("confirmPdfImport").onclick = () => {
-        const chks = document.querySelectorAll(".pdf-chk");
-        chks.forEach((chk) => {
-          if (!chk.checked) return;
-          const idx = chk.dataset.idx;
-          const fileNum = document.querySelector('.pdf-num[data-idx="' + idx + '"]').value.trim();
-          const client = document.querySelector('.pdf-client[data-idx="' + idx + '"]').value.trim();
-          const depart = document.querySelector('.pdf-dep[data-idx="' + idx + '"]').value;
-          const retour = document.querySelector('.pdf-ret[data-idx="' + idx + '"]').value || depart;
-          const type = document.querySelector('.pdf-type[data-idx="' + idx + '"]').value;
-          if (!fileNum || !depart) return;
-          state.trips.push({
-            id: "t_" + fileNum + "_" + Date.now() + "_" + idx,
-            fileNum,
-            client: client || ("Client " + fileNum),
-            depart,
-            retour,
-            type,
-            payDays: 45,
-            docDays: 28,
-            preCall: true,
-            postCall: true
-          });
-        });
-        saveState();
-        renderGantt();
-        document.getElementById("pdfModal").classList.remove("open");
-      };
-
-      // JSON Export / Import
-      document.getElementById("btnExportJson").onclick = () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "av2-sauvegarde-" + toISO(new Date()) + ".json";
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-      document.getElementById("btnImportJson").onclick = () => document.getElementById("jsonFileInput").click();
-      document.getElementById("jsonFileInput").onchange = async (e) => {
-        const file = e.target.files[0];
-        e.target.value = "";
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const data = JSON.parse(text);
-          if (Array.isArray(data.trips)) {
-            state.trips = data.trips;
-            state.done = data.done || {};
-            saveState();
-            renderGantt();
-          }
-        } catch (err) {
-          showError("Fichier JSON invalide.");
-        }
-      };
-
-      // Controls
-      document.getElementById("searchInput").oninput = renderGantt;
-      document.getElementById("typeFilter").onchange = renderGantt;
-      document.getElementById("weekendShift").onchange = (e) => {
-        state.weekendShift = e.target.checked;
-        saveState();
-        renderGantt();
-      };
-
-      function setZoom(val) {
-        const z = Math.min(36, Math.max(3, Math.round(val)));
-        state.zoom = z;
-        document.getElementById("zoomSlider").value = z;
-        document.getElementById("zoomLabel").textContent = z + " px/j";
-        saveState();
-        renderGantt();
-      }
-      document.getElementById("zoomSlider").oninput = (e) => setZoom(Number(e.target.value));
-      document.getElementById("btnZoomOut").onclick = () => setZoom(state.zoom - 2);
-      document.getElementById("btnZoomIn").onclick = () => setZoom(state.zoom + 2);
-      document.getElementById("btnToday").onclick = scrollToToday;
-
-      document.getElementById("ganttScroll").addEventListener("wheel", (e) => {
-        if (e.ctrlKey) {
+        document.getElementById('trip-form').addEventListener('submit', (e) => {
           e.preventDefault();
-          setZoom(state.zoom + (e.deltaY < 0 ? 2 : -2));
-        }
-      }, { passive: false });
+          const err = document.getElementById('form-error');
+          const id = document.getElementById('trip-id').value.trim();
+          const clientName = document.getElementById('client-name').value.trim();
+          const fileNumber = document.getElementById('file-number').value.trim();
+          const category = document.getElementById('trip-category').value;
+          const dateDepart = document.getElementById('date-depart').value;
+          const dateRetour = document.getElementById('date-retour').value;
 
-      // Init
-      loadState().then(() => {
-        renderGantt();
-        scrollToToday();
-      });
+          if (!/^\d{9}$/.test(fileNumber)) {
+            err.textContent = 'Le numéro de dossier doit contenir exactement 9 chiffres.';
+            err.style.display = 'block';
+            return;
+          }
+          if (dateRetour < dateDepart) {
+            err.textContent = 'La date de retour doit être postérieure ou égale à la date de départ.';
+            err.style.display = 'block';
+            return;
+          }
+
+          const payload = {
+            id: id || `t-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            clientName,
+            fileNumber,
+            category,
+            dateDepart,
+            dateRetour,
+            paymentDays: Number(document.getElementById('payment-days').value),
+            docsDays: Number(document.getElementById('docs-days').value),
+            preCall: document.getElementById('opt-pre-call').checked,
+            postCall: document.getElementById('opt-post-call').checked,
+            weekendShift: document.getElementById('opt-weekend-shift').checked
+          };
+
+          if (id) {
+            const idx = state.trips.findIndex((t) => t.id === id);
+            if (idx >= 0) state.trips[idx] = payload;
+            showToast('Dossier mis à jour.');
+          } else {
+            state.trips.push(payload);
+            showToast('Nouveau dossier ajouté.');
+          }
+
+          persistState();
+          closeTripModal();
+          renderAll();
+        });
+
+        // Confirmation
+        document.getElementById('btn-close-confirm').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (typeof cb === 'function') cb();
+        });
+
+        // Recherche & filtre
+        document.getElementById('search-input').addEventListener('input', (e) => {
+          state.search = e.target.value;
+          persistState();
+          renderGantt();
+        });
+        document.getElementById('category-filter').addEventListener('change', (e) => {
+          state.categoryFilter = e.target.value;
+          persistState();
+          renderGantt();
+        });
+
+        // Zoom continu
+        const setZoom = (val) => {
+          const clamped = Math.min(42, Math.max(4, Math.round(val)));
+          if (clamped === state.zoom) return;
+          state.zoom = clamped;
+          persistState();
+          renderGantt();
+        };
+
+        document.getElementById('zoom-slider').addEventListener('input', (e) => setZoom(Number(e.target.value)));
+        document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(state.zoom + 3));
+        document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(state.zoom - 3));
+        document.getElementById('gantt-scroll').addEventListener('wheel', (e) => {
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            setZoom(state.zoom + (e.deltaY < 0 ? 2 : -2));
+          }
+        }, { passive: false });
+
+        document.getElementById('btn-today').addEventListener('click', () => scrollToToday(true));
+
+        // Import PDF uniquement
+        document.getElementById('btn-import-pdf').addEventListener('click', () => document.getElementById('import-pdf-input').click());
+        document.getElementById('btn-close-pdf-review').addEventListener('click', closePdfReview);
+        document.getElementById('btn-cancel-pdf-review').addEventListener('click', closePdfReview);
+        document.getElementById('btn-confirm-pdf-review').addEventListener('click', confirmPdfReview);
+        document.getElementById('import-pdf-input').addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          await importPDFFile(file);
+          e.target.value = '';
+        });
+        document.getElementById('btn-show-active').addEventListener('click', () => { state.taskView = 'active'; renderTasks(); });
+        document.getElementById('btn-show-archive').addEventListener('click', () => { state.taskView = 'archive'; renderTasks(); });
+        document.getElementById('btn-archive-done').addEventListener('click', archiveDoneTasks);
+
+        // Tout effacer
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+          openConfirm(
+            'Effacer tous les dossiers ?',
+            'Cette action supprimera tous les dossiers et jalons enregistrés localement dans votre navigateur.',
+            () => {
+              state.trips = [];
+              state.doneMap = {};
+              state.archivedMap = {};
+              persistState();
+              renderAll();
+              showToast('Tous les dossiers ont été effacés.');
+            }
+          );
+        });
+      }
+
+      async function init() {
+        await hydrateState();
+        document.getElementById('search-input').value = state.search || '';
+        document.getElementById('category-filter').value = state.categoryFilter || 'all';
+        bindStaticEvents();
+        renderAll();
+        setTimeout(() => scrollToToday(false), 60);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
     })();
   </script>
 </body>
 </html>
-'''
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-print("index.html created:", len(html_content), "bytes")
